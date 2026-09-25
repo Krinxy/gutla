@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::infra::api_client::ApiClient;
 use crate::infra::config::{AppConfig, AppMode};
+use crate::infra::mapper_registry::MapperRegistry;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct MarketTicker {
@@ -104,6 +105,14 @@ fn search_mock_instruments(query: Option<&str>, category: Option<&str>) -> Marke
     }
 }
 
+fn map_json_market_search(payload: &serde_json::Value) -> Option<MarketSearchResult> {
+    serde_json::from_value(payload.clone()).ok()
+}
+
+fn fallback_market_search(_payload: &serde_json::Value) -> Option<MarketSearchResult> {
+    None
+}
+
 fn mock_top_performers() -> Vec<MarketMover> {
     vec![
         MarketMover { symbol: "SOL/USDT".into(), name: "Solana".into(), change_percent: 8.42, positive: true },
@@ -126,6 +135,12 @@ impl MarketsHandler {
             client: ApiClient::new(config.java_base_url),
             mode: config.mode,
         }
+    }
+
+    fn market_search_mapper(&self) -> MapperRegistry<MarketSearchResult> {
+        let mut registry = MapperRegistry::new(fallback_market_search);
+        registry.register("json", map_json_market_search);
+        registry
     }
 
     pub async fn get_market_ticker(&self, symbol: &str) -> MarketTicker {
@@ -154,10 +169,13 @@ impl MarketsHandler {
         } else {
             format!("/markets/search?{}", params.join("&"))
         };
-        self.client
-            .get::<MarketSearchResult>(&path)
-            .await
-            .unwrap_or_else(|_| search_mock_instruments(query, category))
+        match self.client.get_raw(&path).await {
+            Ok(payload) => self
+                .market_search_mapper()
+                .map("json", &payload)
+                .unwrap_or_else(|| search_mock_instruments(query, category)),
+            Err(_) => search_mock_instruments(query, category),
+        }
     }
 
     pub async fn get_top_performers(&self) -> Vec<MarketMover> {

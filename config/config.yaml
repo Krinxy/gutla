@@ -35,4 +35,10 @@ llm:
 
 connectors: {}
 
-clients: {}
+clients:
+  example_market_data:
+    enabled: false
+    base_url: https://example.invalid/api
+    api_key_env: EXAMPLE_MARKET_DATA_API_KEY
+    params:
+      format: json

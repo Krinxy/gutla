@@ -25,4 +25,13 @@ impl ApiClient {
         }
         response.json::<T>().await.map_err(|error| error.to_string())
     }
+
+    pub async fn get_raw(&self, path: &str) -> Result<serde_json::Value, String> {
+        let url = format!("{}{}", self.base_url, path);
+        let response = Request::get(&url).send().await.map_err(|error| error.to_string())?;
+        if !response.ok() {
+            return Err(format!("GET {} failed: {}", path, response.status()));
+        }
+        response.json::<serde_json::Value>().await.map_err(|error| error.to_string())
+    }
 }
