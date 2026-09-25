@@ -2,14 +2,14 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
     <title>gutla</title>
+    <link data-trunk rel="icon" href="public/tauri.svg" />
+    <link data-trunk rel="css" href="styles/tailwind.css" />
+    <link data-trunk rel="copy-file" href="vendor/lightweight-charts.js" />
+    <script src="lightweight-charts.js"></script>
+    <link data-trunk rel="rust" href="Cargo.toml" data-wasm-opt="z" />
   </head>
-
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+  <body></body>
 </html>

@@ -2,7 +2,7 @@
   "name": "gutla",
   "private": true,
   "scripts": {
-    "gutla:up": "docker build -f api/python/config/deploy/Dockerfile -t gutla-api-python . && docker run -d --rm -p 9200:9200 -v gutla-es-data:/usr/share/elasticsearch/data --name gutla-elasticsearch -e discovery.type=single-node -e xpack.security.enabled=false -e ES_JAVA_OPTS=\"-Xms512m -Xmx512m\" docker.elastic.co/elasticsearch/elasticsearch:8.15.0 && docker run -d --rm -p 8091:8091 --name gutla-api-python -e GUTLA_ELASTICSEARCH_URL=http://host.docker.internal:9200 gutla-api-python && pnpm gutla:search:seed && pnpm --dir ui tauri dev",
+    "gutla:up": "docker build -f api/python/config/deploy/Dockerfile -t gutla-api-python . && docker run -d --rm -p 9200:9200 -v gutla-es-data:/usr/share/elasticsearch/data --name gutla-elasticsearch -e discovery.type=single-node -e xpack.security.enabled=false -e ES_JAVA_OPTS=\"-Xms512m -Xmx512m\" docker.elastic.co/elasticsearch/elasticsearch:8.15.0 && docker run -d --rm -p 8091:8091 --name gutla-api-python -e GUTLA_ELASTICSEARCH_URL=http://host.docker.internal:9200 gutla-api-python && pnpm gutla:search:seed && cd ui/src-tauri && cargo tauri dev",
     "gutla:down": "docker stop gutla-api-python gutla-elasticsearch",
     "gutla:health": "curl -s http://localhost:8091/python/api/v1/health",
     "gutla:search:seed": "cd api/java && java -cp out com.gutla.api.SearchSeedRunner"

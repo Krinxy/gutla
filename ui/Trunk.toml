@@ -1,0 +1,14 @@
+[build]
+target = "index.html"
+dist = "dist"
+
+[watch]
+watch = ["src", "styles", "vendor"]
+
+[serve]
+port = 1420
+
+[[hooks]]
+stage = "pre_build"
+command = "pnpm.cmd"
+command_arguments = ["dlx", "@tailwindcss/cli", "-i", "styles/globals.css", "-o", "styles/tailwind.css"]
