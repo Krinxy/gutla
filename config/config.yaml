@@ -2,18 +2,10 @@ environment: dev  # prod | dev | mock
 mode: mock  # live | mock
 
 services:
-  python:
-    base_url: http://localhost:8091
-  rust:
-    base_url: http://localhost:8092
-  go:
-    base_url: http://localhost:8093
   java:
     base_url: http://localhost:8094
-  cpp:
-    base_url: http://localhost:8095
-  ts:
-    base_url: http://localhost:8096
+  python:
+    base_url: http://localhost:8091
 
 llm:
   hierarchy: [jev, anthropic]
@@ -42,3 +34,5 @@ llm:
         default_max_tokens: 1024
 
 connectors: {}
+
+clients: {}

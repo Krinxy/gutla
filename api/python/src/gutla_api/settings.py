@@ -1,7 +1,7 @@
 # ---
 # Owner: Krinxy <dominic.bechtold@icloud.com>
 # Contributors: Krinxy <dominic.bechtold@icloud.com>
-# Last modified: 2026-09-20
+# Last modified: 2026-09-25
 # ---
 import os
 from pathlib import Path
@@ -29,7 +29,6 @@ class Settings:
         self.host = department_config.get("host", "0.0.0.0")
         self.port = department_config.get("port", 8001)
         self.cors_origins = department_config.get("cors_origins", ["http://localhost:1420", "tauri://localhost"])
-        self.elasticsearch_url = os.environ.get("GUTLA_ELASTICSEARCH_URL", "http://localhost:9200")
 
     def _resolve_repo_root(self):
         app_root = os.environ.get("GUTLA_APP_ROOT")

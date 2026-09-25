@@ -1,7 +1,7 @@
 # ---
 # Owner: Krinxy <dominic.bechtold@icloud.com>
 # Contributors: Krinxy <dominic.bechtold@icloud.com>
-# Last modified: 2026-09-20
+# Last modified: 2026-09-25
 # ---
 import subprocess
 import sys
@@ -14,7 +14,6 @@ class HeaderStamper:
         self.comment_prefix_by_suffix = {
             ".py": "#",
             ".rs": "//",
-            ".go": "//",
             ".java": "//",
             ".cpp": "//",
             ".hpp": "//",

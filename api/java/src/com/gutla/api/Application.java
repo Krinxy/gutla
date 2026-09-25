@@ -1,6 +1,12 @@
+// ---
+// Owner: Krinxy <dominic.bechtold@icloud.com>
+// Contributors: Krinxy <dominic.bechtold@icloud.com>
+// Last modified: 2026-09-25
+// ---
 package com.gutla.api;
 
-import com.gutla.api.v1.health.HealthHandler;
+import com.gutla.api.v1.health.HealthRouter;
+import com.gutla.api.v1.markets.search.MarketSearchRouter;
 import com.sun.net.httpserver.HttpServer;
 
 import java.io.IOException;
@@ -9,11 +15,16 @@ import java.net.InetSocketAddress;
 public class Application {
     private final Settings settings;
     private final HttpServer server;
+    private final HealthRouter health;
+    private final MarketSearchRouter marketSearch;
 
     public Application(Settings settings) throws IOException {
         this.settings = settings;
         this.server = HttpServer.create(new InetSocketAddress(settings.host, settings.port), 0);
-        this.server.createContext(settings.apiPrefix + "/v1/health", new HealthHandler(settings));
+        this.health = new HealthRouter(settings);
+        this.marketSearch = new MarketSearchRouter(settings);
+        health.register(server);
+        marketSearch.register(server);
     }
 
     public void run() {

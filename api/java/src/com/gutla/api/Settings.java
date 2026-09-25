@@ -1,3 +1,8 @@
+// ---
+// Owner: Krinxy <dominic.bechtold@icloud.com>
+// Contributors: Krinxy <dominic.bechtold@icloud.com>
+// Last modified: 2026-09-25
+// ---
 package com.gutla.api;
 
 import java.nio.file.Path;
@@ -13,6 +18,7 @@ public class Settings {
     public final int port;
     public final String environment;
     public final String mode;
+    public final String elasticsearchUrl;
 
     public Settings() {
         SimpleYamlReader reader = new SimpleYamlReader();
@@ -28,6 +34,7 @@ public class Settings {
         this.port = Integer.parseInt(department.getOrDefault("port", "8094"));
         this.environment = root.getOrDefault("environment", "dev");
         this.mode = root.getOrDefault("mode", "mock");
+        this.elasticsearchUrl = System.getenv().getOrDefault("GUTLA_ELASTICSEARCH_URL", "http://localhost:9200");
     }
 
     private Path resolveRepoRoot() {

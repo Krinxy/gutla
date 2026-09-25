@@ -20,8 +20,6 @@ output/*
 # Departments the api/python image never copies (see Dockerfile COPY list)
 ui/
 tools/
-api/rust/
-api/go/
 api/java/
 api/cpp/
 
