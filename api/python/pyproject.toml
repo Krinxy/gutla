@@ -1,0 +1,27 @@
+[project]
+name = "gutla-api-python"
+version = "0.1.0"
+description = "Python HTTP gateway (api/api.py) and Python-language backend services for gutla"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "pyyaml>=6.0",
+    "httpx>=0.27",
+    "gutla-connectors[search]",
+]
+
+[project.scripts]
+gutla-api-python = "gutla_api.main:Main.start"
+gutla-healthcheck = "gutla_api.health_check_runner:HealthCheckRunner.start"
+gutla-search-seed = "gutla_api.search_seed_runner:SearchSeedRunner.start"
+
+[tool.uv.sources]
+gutla-connectors = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/gutla_api"]

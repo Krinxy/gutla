@@ -1,0 +1,44 @@
+environment: dev  # prod | dev | mock
+mode: mock  # live | mock
+
+services:
+  python:
+    base_url: http://localhost:8091
+  rust:
+    base_url: http://localhost:8092
+  go:
+    base_url: http://localhost:8093
+  java:
+    base_url: http://localhost:8094
+  cpp:
+    base_url: http://localhost:8095
+  ts:
+    base_url: http://localhost:8096
+
+llm:
+  hierarchy: [jev, anthropic]
+  providers:
+    jev:
+      enabled: true
+      api_key_env: JEV_API_KEY
+      kwargs:
+        base_url: https://ai-gateway.vercel.sh/typesafe
+        model: typesafe-ai/jev
+        default_temperature: 0.7
+        default_max_tokens: 1024
+    anthropic:
+      enabled: false
+      api_key_env: ANTHROPIC_API_KEY
+      kwargs:
+        model: claude-sonnet-5
+        default_temperature: 0.7
+        default_max_tokens: 1024
+    openai:
+      enabled: false
+      api_key_env: OPENAI_API_KEY
+      kwargs:
+        model: null
+        default_temperature: 0.7
+        default_max_tokens: 1024
+
+connectors: {}

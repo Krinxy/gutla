@@ -1,0 +1,11 @@
+bootstrap:
+  huggingface:
+    enabled: false
+    kwargs:
+      repo_id: null
+  connectome:
+    enabled: false
+    kwargs:
+      server: null
+      dataset: null
+      token: null

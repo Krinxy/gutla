@@ -1,0 +1,5 @@
+service_name: gutla-api-rust
+api_prefix: /rust/api
+api_version: v1
+host: 0.0.0.0
+port: 8092

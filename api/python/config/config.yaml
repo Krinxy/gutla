@@ -1,0 +1,8 @@
+service_name: gutla-api-python
+api_prefix: /python/api
+api_version: v1
+host: 0.0.0.0
+port: 8091
+cors_origins:
+  - http://localhost:1420
+  - tauri://localhost

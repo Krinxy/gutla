@@ -1,0 +1,36 @@
+# VCS / tooling / editor
+.git/
+.githooks/
+.vscode/
+
+# Python build/cache (not needed in build context, uv resolves from source)
+.venv/
+__pycache__/
+*.egg-info/
+.ruff_cache/
+
+# Secrets - never enter the build context
+.env
+.env.*
+
+# Local scratch (gitignored contents, dirs only tracked via .gitkeep)
+input/*
+output/*
+
+# Departments the api/python image never copies (see Dockerfile COPY list)
+ui/
+tools/
+api/rust/
+api/go/
+api/java/
+api/cpp/
+
+# Node / frontend (pulled in only via ui/, excluded above; kept for safety)
+node_modules/
+dist/
+
+# Root files unused by the image build
+README.md
+sonar-project.properties
+package.json
+pnpm-lock.yaml

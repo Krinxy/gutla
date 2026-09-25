@@ -1,0 +1,97 @@
+instruments:
+  - symbol: BTC/USDT
+    name: Bitcoin
+    category: crypto
+    exchange: binance
+  - symbol: ETH/USDT
+    name: Ethereum
+    category: crypto
+    exchange: binance
+  - symbol: SOL/USDT
+    name: Solana
+    category: crypto
+    exchange: binance
+  - symbol: BNB/USDT
+    name: BNB
+    category: crypto
+    exchange: binance
+  - symbol: XRP/USDT
+    name: XRP
+    category: crypto
+    exchange: binance
+  - symbol: ADA/USDT
+    name: Cardano
+    category: crypto
+    exchange: binance
+  - symbol: DOGE/USDT
+    name: Dogecoin
+    category: crypto
+    exchange: binance
+  - symbol: AVAX/USDT
+    name: Avalanche
+    category: crypto
+    exchange: binance
+  - symbol: SPY
+    name: SPDR S&P 500 ETF Trust
+    category: etf
+    exchange: nyse-arca
+  - symbol: QQQ
+    name: Invesco QQQ Trust
+    category: etf
+    exchange: nasdaq
+  - symbol: VOO
+    name: Vanguard S&P 500 ETF
+    category: etf
+    exchange: nyse-arca
+  - symbol: ARKK
+    name: ARK Innovation ETF
+    category: etf
+    exchange: nyse-arca
+  - symbol: GLD
+    name: SPDR Gold Shares
+    category: etf
+    exchange: nyse-arca
+  - symbol: IWM
+    name: iShares Russell 2000 ETF
+    category: etf
+    exchange: nyse-arca
+  - symbol: AAPL
+    name: Apple Inc.
+    category: stock
+    exchange: nasdaq
+  - symbol: MSFT
+    name: Microsoft Corp.
+    category: stock
+    exchange: nasdaq
+  - symbol: NVDA
+    name: NVIDIA Corp.
+    category: stock
+    exchange: nasdaq
+  - symbol: TSLA
+    name: Tesla Inc.
+    category: stock
+    exchange: nasdaq
+  - symbol: AMZN
+    name: Amazon.com Inc.
+    category: stock
+    exchange: nasdaq
+  - symbol: GOOGL
+    name: Alphabet Inc.
+    category: stock
+    exchange: nasdaq
+  - symbol: EUR/USD
+    name: Euro / US Dollar
+    category: forex
+    exchange: oanda
+  - symbol: GBP/USD
+    name: British Pound / US Dollar
+    category: forex
+    exchange: oanda
+  - symbol: USD/JPY
+    name: US Dollar / Japanese Yen
+    category: forex
+    exchange: oanda
+  - symbol: USD/CHF
+    name: US Dollar / Swiss Franc
+    category: forex
+    exchange: oanda

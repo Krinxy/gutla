@@ -1,0 +1,39 @@
+.env
+*.env*
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+uv.lock.tmp
+.ruff_cache/
+
+# Rust
+target/
+
+# Java
+out/
+*.class
+
+# C++
+build/
+*.o
+*.obj
+*.exe
+
+# Node / frontend / Tauri
+node_modules/
+dist/
+.next/
+ui/src-tauri/target/
+
+# Local scratch (dirs tracked via .gitkeep, contents are not)
+input/*
+!input/.gitkeep
+output/*
+!output/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db
