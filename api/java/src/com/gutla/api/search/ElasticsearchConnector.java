@@ -10,9 +10,11 @@ import com.gutla.api.json.SimpleJsonWriter;
 
 import java.io.IOException;
 import java.net.URI;
+import java.net.URLEncoder;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Map;
 
@@ -36,6 +38,9 @@ public class ElasticsearchConnector {
                 .method(method, HttpRequest.BodyPublishers.ofString(payload))
                 .build();
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+        if (response.statusCode() >= 300) {
+            throw new IOException("elasticsearch " + method + " " + url + " failed with status " + response.statusCode() + ": " + response.body());
+        }
         return response.body();
     }
 
@@ -72,8 +77,12 @@ public class ElasticsearchConnector {
         sendJson("PUT", baseUrl + "/" + index, Map.of("mappings", mappings));
     }
 
+    private String encodePathSegment(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8).replace("+", "%20");
+    }
+
     public void indexDocument(String index, String id, Map<String, Object> document) throws IOException, InterruptedException {
-        sendJson("PUT", baseUrl + "/" + index + "/_doc/" + id, document);
+        sendJson("PUT", baseUrl + "/" + index + "/_doc/" + encodePathSegment(id), document);
     }
 
     public void refresh(String index) throws IOException, InterruptedException {

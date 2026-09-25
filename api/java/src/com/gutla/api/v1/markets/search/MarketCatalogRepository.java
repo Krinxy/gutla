@@ -29,7 +29,7 @@ public class MarketCatalogRepository {
         properties.put("name", Map.of("type", "search_as_you_type"));
         properties.put("category", Map.of("type", "keyword"));
         properties.put("exchange", Map.of("type", "keyword"));
-        return properties;
+        return Map.of("properties", properties);
     }
 
     private MarketInstrument toInstrument(Map<String, Object> source) {

@@ -6,6 +6,7 @@
 package com.gutla.api.v1.markets.search;
 
 import com.gutla.api.Settings;
+import com.gutla.api.json.SimpleJsonWriter;
 import com.gutla.api.search.ElasticsearchConnector;
 import com.gutla.api.v1.dto.MarketSearchResponse;
 import com.sun.net.httpserver.HttpExchange;
@@ -20,10 +21,12 @@ import java.util.Map;
 
 public class MarketSearchHandler implements HttpHandler {
     private final ElasticsearchConnector connector;
+    private final SimpleJsonWriter jsonWriter;
     private MarketCatalogRepository repository;
 
     public MarketSearchHandler(Settings settings) {
         this.connector = new ElasticsearchConnector(settings.elasticsearchUrl);
+        this.jsonWriter = new SimpleJsonWriter();
         this.repository = null;
     }
 
@@ -52,6 +55,11 @@ public class MarketSearchHandler implements HttpHandler {
         return repository;
     }
 
+    private String describe(Throwable error) {
+        String message = error.getMessage();
+        return message != null ? message : error.getClass().getSimpleName();
+    }
+
     private void writeResponse(HttpExchange exchange, int statusCode, String body) throws IOException {
         byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
         exchange.getResponseHeaders().add("Content-Type", "application/json");
@@ -76,9 +84,11 @@ public class MarketSearchHandler implements HttpHandler {
             writeResponse(exchange, 200, response.toJson());
         } catch (InterruptedException error) {
             Thread.currentThread().interrupt();
-            writeResponse(exchange, 503, "{\"detail\":\"elasticsearch unavailable\"}");
+            writeResponse(exchange, 503, jsonWriter.write(Map.of("detail", "elasticsearch unavailable")));
         } catch (IOException error) {
-            writeResponse(exchange, 503, "{\"detail\":\"" + error.getMessage() + "\"}");
+            writeResponse(exchange, 503, jsonWriter.write(Map.of("detail", describe(error))));
+        } catch (RuntimeException error) {
+            writeResponse(exchange, 500, jsonWriter.write(Map.of("detail", describe(error))));
         }
     }
 }

@@ -349,7 +349,7 @@ version = "0.1.0"
 source = { editable = "api/python" }
 dependencies = [
     { name = "fastapi" },
-    { name = "gutla-connectors", extra = ["search"] },
+    { name = "gutla-connectors" },
     { name = "httpx" },
     { name = "pyyaml" },
     { name = "uvicorn" },
@@ -358,7 +358,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "fastapi", specifier = ">=0.115" },
-    { name = "gutla-connectors", extras = ["search"], editable = "config" },
+    { name = "gutla-connectors", editable = "config" },
     { name = "httpx", specifier = ">=0.27" },
     { name = "pyyaml", specifier = ">=6.0" },
     { name = "uvicorn", specifier = ">=0.30" },
