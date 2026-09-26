@@ -1,7 +1,7 @@
 // ---
 // Owner: Krinxy <dominic.bechtold@icloud.com>
 // Contributors: Krinxy <dominic.bechtold@icloud.com>
-// Last modified: 2026-09-25
+// Last modified: 2026-09-26
 // ---
 package com.gutla.api;
 
@@ -23,8 +23,9 @@ public class Application {
         this.server = HttpServer.create(new InetSocketAddress(settings.host, settings.port), 0);
         this.health = new HealthRouter(settings);
         this.marketSearch = new MarketSearchRouter(settings);
-        health.register(server);
-        marketSearch.register(server);
+        CorsFilter corsFilter = new CorsFilter(settings.corsOrigins);
+        health.register(server).getFilters().add(corsFilter);
+        marketSearch.register(server).getFilters().add(corsFilter);
     }
 
     public void run() {

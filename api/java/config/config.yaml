@@ -3,3 +3,4 @@ api_prefix: /java/api
 api_version: v1
 host: 0.0.0.0
 port: 8094
+cors_origins: http://localhost:1420,tauri://localhost

@@ -1,12 +1,14 @@
 // ---
 // Owner: Krinxy <dominic.bechtold@icloud.com>
 // Contributors: Krinxy <dominic.bechtold@icloud.com>
-// Last modified: 2026-09-25
+// Last modified: 2026-09-26
 // ---
 package com.gutla.api;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 
 public class Settings {
@@ -19,6 +21,7 @@ public class Settings {
     public final String environment;
     public final String mode;
     public final String elasticsearchUrl;
+    public final List<String> corsOrigins;
 
     public Settings() {
         SimpleYamlReader reader = new SimpleYamlReader();
@@ -35,6 +38,9 @@ public class Settings {
         this.environment = root.getOrDefault("environment", "dev");
         this.mode = root.getOrDefault("mode", "mock");
         this.elasticsearchUrl = System.getenv().getOrDefault("GUTLA_ELASTICSEARCH_URL", "http://localhost:9200");
+        this.corsOrigins = Arrays.asList(
+                department.getOrDefault("cors_origins", "http://localhost:1420,tauri://localhost").split(",")
+        );
     }
 
     private Path resolveRepoRoot() {
