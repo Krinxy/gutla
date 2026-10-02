@@ -1,7 +1,7 @@
 # ---
 # Owner: Krinxy <dominic.bechtold@icloud.com>
 # Contributors: Krinxy <dominic.bechtold@icloud.com>
-# Last modified: 2026-09-26
+# Last modified: 2026-10-02
 # ---
 import subprocess
 import sys
@@ -20,6 +20,7 @@ class HeaderStamper:
             ".h": "//",
             ".cc": "//",
             ".js": "//",
+            ".mjs": "//",
         }
         self.today = date.today().isoformat()
         self.committer_name = self._git_config("user.name")
