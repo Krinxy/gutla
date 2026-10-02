@@ -4,3 +4,10 @@ api_version: v1
 host: 0.0.0.0
 port: 8094
 cors_origins: http://localhost:1420,tauri://localhost
+flight_tick_enabled: true  # true | false
+flight_tick_minutes: 60
+flight_min_tick_interval_minutes: 10
+flight_bbox: 35.0,-11.0,61.0,31.0
+flight_retention_days: 14
+flight_max_aircraft: 400
+flight_request_timeout_seconds: 180

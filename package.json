@@ -6,6 +6,6 @@
     "gutla:down": "docker stop gutla-elasticsearch",
     "gutla:health": "uv run --project api/python gutla-healthcheck",
     "gutla:java:build": "cd api/java && javac -d out $(find src -name \"*.java\")",
-    "gutla:search:seed": "cd api/java && java -cp out com.gutla.api.SearchSeedRunner"
+    "gutla:search:seed": "cd api/java && java -cp out gutla.SearchSeedRunner"
   }
 }
