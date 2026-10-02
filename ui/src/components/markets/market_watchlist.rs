@@ -1,12 +1,13 @@
 // ---
 // Owner: Krinxy <dominic.bechtold@icloud.com>
 // Contributors: Krinxy <dominic.bechtold@icloud.com>
-// Last modified: 2026-09-26
+// Last modified: 2026-10-02
 // ---
 use leptos::*;
 
 use crate::handlers::favorites_handler::FavoritesHandler;
 use crate::handlers::markets_handler::{MarketInstrument, MarketsHandler};
+use crate::handlers::portfolio_handler::PortfolioHandler;
 use crate::icons::Icon;
 
 #[component]
@@ -19,7 +20,11 @@ pub fn MarketWatchlist(
     let categories = create_rw_signal(Vec::<String>::new());
     let instruments = create_rw_signal(Vec::<MarketInstrument>::new());
     let favorites = create_rw_signal(FavoritesHandler::new().get_favorites());
-    let favorites_only = create_rw_signal(false);
+    let view_mode = create_rw_signal("all");
+    let bought = create_resource(
+        || (),
+        |_| async move { PortfolioHandler::new().get_holdings().await.into_iter().map(|holding| holding.symbol).collect::<Vec<_>>() },
+    );
 
     create_effect(move |_| {
         let query_value = query.get();
@@ -38,11 +43,16 @@ pub fn MarketWatchlist(
 
     let visible_instruments = move || {
         let all = instruments.get();
-        if favorites_only.get() {
-            let favorite_set = favorites.get();
-            all.into_iter().filter(|instrument| favorite_set.contains(&instrument.symbol)).collect::<Vec<_>>()
-        } else {
-            all
+        match view_mode.get() {
+            "favorites" => {
+                let favorite_set = favorites.get();
+                all.into_iter().filter(|instrument| favorite_set.contains(&instrument.symbol)).collect::<Vec<_>>()
+            }
+            "bought" => {
+                let bought_set = bought.get().unwrap_or_default();
+                all.into_iter().filter(|instrument| bought_set.contains(&instrument.symbol)).collect::<Vec<_>>()
+            }
+            _ => all,
         }
     };
 
@@ -57,6 +67,29 @@ pub fn MarketWatchlist(
                     prop:value=move || query.get()
                     on:input=move |event| query.set(event_target_value(&event))
                 />
+            </div>
+
+            <div class="mb-2 grid grid-cols-3 gap-0.5 rounded-lg bg-surface-2 p-0.5">
+                {["favorites", "bought", "all"].into_iter().map(|mode| {
+                    let label = match mode {
+                        "favorites" => "Favorites",
+                        "bought" => "Bought",
+                        _ => "All",
+                    };
+                    view! {
+                        <button
+                            type="button"
+                            class=move || if view_mode.get() == mode {
+                                "rounded-md bg-accent px-2 py-1 text-[11px] font-bold text-accent-ink"
+                            } else {
+                                "rounded-md px-2 py-1 text-[11px] font-bold text-ink-soft hover:text-ink"
+                            }
+                            on:click=move |_| view_mode.set(mode)
+                        >
+                            {label}
+                        </button>
+                    }
+                }).collect_view()}
             </div>
 
             <div class="mb-2 flex flex-wrap gap-1">
@@ -85,22 +118,6 @@ pub fn MarketWatchlist(
                         </button>
                     }
                 }).collect_view()}
-                <button
-                    type="button"
-                    class=move || if favorites_only.get() {
-                        "ml-auto flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold bg-accent text-accent-ink"
-                    } else {
-                        "ml-auto flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold bg-surface-2 text-ink-soft"
-                    }
-                    on:click=move |_| favorites_only.update(|value| *value = !*value)
-                >
-                    {move || if favorites_only.get() {
-                        view! { <Icon kind="star-filled" size=10/> }
-                    } else {
-                        view! { <Icon kind="star" size=10/> }
-                    }}
-                    "Favorites"
-                </button>
             </div>
 
             <div class="flex min-h-0 grow flex-col gap-0.5 overflow-y-auto">

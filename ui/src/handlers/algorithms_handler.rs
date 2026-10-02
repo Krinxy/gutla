@@ -1,7 +1,7 @@
 // ---
 // Owner: Krinxy <dominic.bechtold@icloud.com>
 // Contributors: Krinxy <dominic.bechtold@icloud.com>
-// Last modified: 2026-09-26
+// Last modified: 2026-10-02
 // ---
 use serde::{Deserialize, Serialize};
 
@@ -37,6 +37,40 @@ pub struct AlgorithmDetail {
     pub description: Vec<String>,
     pub score_history: Vec<f64>,
     pub baseline_history: Vec<f64>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct AlgorithmPerformance {
+    pub code: String,
+    pub name: String,
+    pub category: String,
+    pub status: AlgorithmStatus,
+    pub return_percent: f64,
+    pub hit_rate_percent: f64,
+    pub sharpe: f64,
+    pub trades: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum AssignmentScopeKind {
+    #[serde(rename = "category")]
+    Category,
+    #[serde(rename = "manual")]
+    Manual,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct AlgorithmWeight {
+    pub code: String,
+    pub weight: f64,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct AlgorithmAssignment {
+    pub scope_kind: AssignmentScopeKind,
+    pub scope_label: String,
+    pub symbols: Vec<String>,
+    pub components: Vec<AlgorithmWeight>,
 }
 
 fn mock_summaries() -> Vec<AlgorithmSummary> {
@@ -103,6 +137,88 @@ impl AlgorithmsHandler {
             client: ApiClient::new(config.java_base_url),
             mode: config.mode,
         }
+    }
+
+    fn mock_performance_row(code: &str, name: &str, category: &str, status: AlgorithmStatus, ret: f64, hit: f64, sharpe: f64, trades: u32) -> AlgorithmPerformance {
+        AlgorithmPerformance {
+            code: code.into(),
+            name: name.into(),
+            category: category.into(),
+            status,
+            return_percent: ret,
+            hit_rate_percent: hit,
+            sharpe,
+            trades,
+        }
+    }
+
+    fn mock_performance() -> Vec<AlgorithmPerformance> {
+        vec![
+            Self::mock_performance_row("CNN2", "cnn_v2", "CNN", AlgorithmStatus::Active, 18.4, 71.0, 1.8, 126),
+            Self::mock_performance_row("JEV", "jev_signal_llm", "LLM", AlgorithmStatus::Active, 11.2, 64.0, 1.4, 88),
+            Self::mock_performance_row("XGB", "feature_xgb", "Classical", AlgorithmStatus::Idle, 9.7, 68.0, 1.3, 97),
+            Self::mock_performance_row("RLB", "rl_baseline", "Reinforcement", AlgorithmStatus::Idle, 4.1, 63.0, 1.2, 54),
+            Self::mock_performance_row("VAE", "vae_experiment", "VAE", AlgorithmStatus::Failed, -3.6, 47.0, -0.2, 19),
+        ]
+    }
+
+    fn mock_weight(code: &str, weight: f64) -> AlgorithmWeight {
+        AlgorithmWeight { code: code.into(), weight }
+    }
+
+    fn mock_assignments() -> Vec<AlgorithmAssignment> {
+        vec![
+            AlgorithmAssignment {
+                scope_kind: AssignmentScopeKind::Category,
+                scope_label: "crypto".into(),
+                symbols: Vec::new(),
+                components: vec![Self::mock_weight("CNN2", 0.5), Self::mock_weight("XGB", 0.3), Self::mock_weight("JEV", 0.2)],
+            },
+            AlgorithmAssignment {
+                scope_kind: AssignmentScopeKind::Category,
+                scope_label: "stock".into(),
+                symbols: Vec::new(),
+                components: vec![Self::mock_weight("CNN2", 0.4), Self::mock_weight("XGB", 0.4), Self::mock_weight("JEV", 0.2)],
+            },
+            AlgorithmAssignment {
+                scope_kind: AssignmentScopeKind::Category,
+                scope_label: "etf".into(),
+                symbols: Vec::new(),
+                components: vec![Self::mock_weight("XGB", 0.7), Self::mock_weight("CNN2", 0.3)],
+            },
+            AlgorithmAssignment {
+                scope_kind: AssignmentScopeKind::Category,
+                scope_label: "forex".into(),
+                symbols: Vec::new(),
+                components: vec![Self::mock_weight("XGB", 1.0)],
+            },
+            AlgorithmAssignment {
+                scope_kind: AssignmentScopeKind::Manual,
+                scope_label: "Manual pick: high-beta alts".into(),
+                symbols: vec!["SOL/USDT".into(), "AVAX/USDT".into()],
+                components: vec![Self::mock_weight("RLB", 0.6), Self::mock_weight("JEV", 0.4)],
+            },
+        ]
+    }
+
+    pub async fn get_algorithm_performance(&self) -> Vec<AlgorithmPerformance> {
+        if self.mode == AppMode::Mock {
+            return Self::mock_performance();
+        }
+        self.client
+            .get::<Vec<AlgorithmPerformance>>("/algorithms/performance")
+            .await
+            .unwrap_or_else(|_| Self::mock_performance())
+    }
+
+    pub async fn get_algorithm_assignments(&self) -> Vec<AlgorithmAssignment> {
+        if self.mode == AppMode::Mock {
+            return Self::mock_assignments();
+        }
+        self.client
+            .get::<Vec<AlgorithmAssignment>>("/algorithms/assignments")
+            .await
+            .unwrap_or_else(|_| Self::mock_assignments())
     }
 
     pub async fn get_algorithm_summaries(&self) -> Vec<AlgorithmSummary> {

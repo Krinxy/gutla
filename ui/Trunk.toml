@@ -10,5 +10,5 @@ port = 1420
 
 [[hooks]]
 stage = "pre_build"
-command = "pnpm.cmd"
-command_arguments = ["dlx", "@tailwindcss/cli", "-i", "styles/globals.css", "-o", "styles/tailwind.css"]
+command = "node"
+command_arguments = ["tools/tailwind_build.js"]

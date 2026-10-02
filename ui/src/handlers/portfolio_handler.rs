@@ -1,7 +1,7 @@
 // ---
 // Owner: Krinxy <dominic.bechtold@icloud.com>
 // Contributors: Krinxy <dominic.bechtold@icloud.com>
-// Last modified: 2026-09-26
+// Last modified: 2026-10-02
 // ---
 use serde::{Deserialize, Serialize};
 
@@ -21,77 +21,29 @@ pub struct DashboardSummary {
 pub struct Holding {
     pub symbol: String,
     pub name: String,
+    pub category: String,
+    pub algo_code: String,
     pub quantity: f64,
     pub avg_entry_price: f64,
     pub current_price: f64,
     pub market_value: f64,
     pub unrealized_pnl_percent: f64,
+    pub day_change_percent: f64,
     pub allocation_percent: f64,
 }
 
-fn mock_dashboard_summary() -> DashboardSummary {
-    DashboardSummary {
-        portfolio_value: 28_353.45,
-        change_percent: 0.35,
-        volume_24h: 35_800_000.0,
-        open_positions_count: 6,
-        win_rate_percent: 63,
-    }
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct ValuePoint {
+    pub label: String,
+    pub value: f64,
 }
 
-fn mock_holdings() -> Vec<Holding> {
-    vec![
-        Holding {
-            symbol: "BTC/USDT".into(),
-            name: "Bitcoin".into(),
-            quantity: 0.42,
-            avg_entry_price: 24_120.0,
-            current_price: 28_353.45,
-            market_value: 11_908.45,
-            unrealized_pnl_percent: 17.55,
-            allocation_percent: 42.0,
-        },
-        Holding {
-            symbol: "ETH/USDT".into(),
-            name: "Ethereum".into(),
-            quantity: 3.1,
-            avg_entry_price: 1_950.0,
-            current_price: 1_870.2,
-            market_value: 5_797.62,
-            unrealized_pnl_percent: -4.09,
-            allocation_percent: 20.0,
-        },
-        Holding {
-            symbol: "SOL/USDT".into(),
-            name: "Solana".into(),
-            quantity: 48.0,
-            avg_entry_price: 88.4,
-            current_price: 102.75,
-            market_value: 4_932.0,
-            unrealized_pnl_percent: 16.23,
-            allocation_percent: 17.0,
-        },
-        Holding {
-            symbol: "AAPL".into(),
-            name: "Apple Inc.".into(),
-            quantity: 20.0,
-            avg_entry_price: 178.3,
-            current_price: 191.4,
-            market_value: 3_828.0,
-            unrealized_pnl_percent: 7.35,
-            allocation_percent: 14.0,
-        },
-        Holding {
-            symbol: "SPY".into(),
-            name: "SPDR S&P 500 ETF Trust".into(),
-            quantity: 4.0,
-            avg_entry_price: 452.1,
-            current_price: 471.8,
-            market_value: 1_887.2,
-            unrealized_pnl_percent: 4.36,
-            allocation_percent: 7.0,
-        },
-    ]
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct AllocationSlice {
+    pub category: String,
+    pub label: String,
+    pub value: f64,
+    pub percent: f64,
 }
 
 pub struct PortfolioHandler {
@@ -108,23 +60,131 @@ impl PortfolioHandler {
         }
     }
 
+    pub fn category_label(category: &str) -> String {
+        match category {
+            "etf" => "ETF".to_string(),
+            "crypto" => "Crypto".to_string(),
+            "stock" => "Stock".to_string(),
+            "forex" => "Forex".to_string(),
+            other => other.to_string(),
+        }
+    }
+
+    fn mock_holding(
+        symbol: &str,
+        name: &str,
+        category: &str,
+        algo_code: &str,
+        quantity: f64,
+        avg_entry_price: f64,
+        current_price: f64,
+        day_change_percent: f64,
+    ) -> Holding {
+        Holding {
+            symbol: symbol.into(),
+            name: name.into(),
+            category: category.into(),
+            algo_code: algo_code.into(),
+            quantity,
+            avg_entry_price,
+            current_price,
+            market_value: quantity * current_price,
+            unrealized_pnl_percent: (current_price / avg_entry_price - 1.0) * 100.0,
+            day_change_percent,
+            allocation_percent: 0.0,
+        }
+    }
+
+    fn mock_holdings() -> Vec<Holding> {
+        let mut holdings = vec![
+            Self::mock_holding("BTC/USDT", "Bitcoin", "crypto", "CNN2+XGB+JEV", 0.42, 24_120.0, 28_353.45, 0.35),
+            Self::mock_holding("ETH/USDT", "Ethereum", "crypto", "CNN2+XGB+JEV", 3.1, 1_950.0, 1_870.2, -1.85),
+            Self::mock_holding("SOL/USDT", "Solana", "crypto", "RLB+JEV", 48.0, 88.4, 102.75, 2.4),
+            Self::mock_holding("AAPL", "Apple Inc.", "stock", "CNN2+XGB+JEV", 20.0, 178.3, 191.4, 0.6),
+            Self::mock_holding("SPY", "SPDR S&P 500 ETF Trust", "etf", "XGB+CNN2", 4.0, 452.1, 471.8, 0.2),
+        ];
+        let total: f64 = holdings.iter().map(|holding| holding.market_value).sum();
+        for holding in holdings.iter_mut() {
+            holding.allocation_percent = holding.market_value / total * 100.0;
+        }
+        holdings
+    }
+
+    fn mock_dashboard_summary() -> DashboardSummary {
+        let total: f64 = Self::mock_holdings().iter().map(|holding| holding.market_value).sum();
+        DashboardSummary {
+            portfolio_value: total,
+            change_percent: 0.35,
+            volume_24h: 35_800_000.0,
+            open_positions_count: 6,
+            win_rate_percent: 63,
+        }
+    }
+
+    fn mock_value_history() -> Vec<ValuePoint> {
+        let total: f64 = Self::mock_holdings().iter().map(|holding| holding.market_value).sum();
+        let labels = ["Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"];
+        let factors = [0.62, 0.66, 0.64, 0.71, 0.75, 0.72, 0.80, 0.86, 0.83, 0.92, 0.97, 1.0];
+        labels
+            .iter()
+            .zip(factors.iter())
+            .map(|(label, factor)| ValuePoint { label: label.to_string(), value: total * factor })
+            .collect()
+    }
+
+    pub fn allocation_from_holdings(holdings: &[Holding]) -> Vec<AllocationSlice> {
+        let total: f64 = holdings.iter().map(|holding| holding.market_value).sum();
+        let mut slices: Vec<AllocationSlice> = Vec::new();
+        for holding in holdings {
+            match slices.iter_mut().find(|slice| slice.category == holding.category) {
+                Some(slice) => slice.value += holding.market_value,
+                None => slices.push(AllocationSlice {
+                    category: holding.category.clone(),
+                    label: Self::category_label(&holding.category),
+                    value: holding.market_value,
+                    percent: 0.0,
+                }),
+            }
+        }
+        for slice in slices.iter_mut() {
+            slice.percent = if total > 0.0 { slice.value / total * 100.0 } else { 0.0 };
+        }
+        slices.sort_by(|left, right| right.value.partial_cmp(&left.value).unwrap_or(std::cmp::Ordering::Equal));
+        slices
+    }
+
     pub async fn get_dashboard_summary(&self) -> DashboardSummary {
         if self.mode == AppMode::Mock {
-            return mock_dashboard_summary();
+            return Self::mock_dashboard_summary();
         }
         self.client
             .get::<DashboardSummary>("/dashboard/summary")
             .await
-            .unwrap_or_else(|_| mock_dashboard_summary())
+            .unwrap_or_else(|_| Self::mock_dashboard_summary())
     }
 
     pub async fn get_holdings(&self) -> Vec<Holding> {
         if self.mode == AppMode::Mock {
-            return mock_holdings();
+            return Self::mock_holdings();
         }
         self.client
             .get::<Vec<Holding>>("/portfolio/holdings")
             .await
-            .unwrap_or_else(|_| mock_holdings())
+            .unwrap_or_else(|_| Self::mock_holdings())
+    }
+
+    pub async fn get_value_history(&self) -> Vec<ValuePoint> {
+        if self.mode == AppMode::Mock {
+            return Self::mock_value_history();
+        }
+        self.client
+            .get::<Vec<ValuePoint>>("/portfolio/history")
+            .await
+            .unwrap_or_else(|_| Self::mock_value_history())
+    }
+
+    pub async fn get_allocation(&self) -> Vec<AllocationSlice> {
+        let holdings = self.get_holdings().await;
+        Self::allocation_from_holdings(&holdings)
     }
 }

@@ -1,7 +1,7 @@
 // ---
 // Owner: Krinxy <dominic.bechtold@icloud.com>
 // Contributors: Krinxy <dominic.bechtold@icloud.com>
-// Last modified: 2026-09-26
+// Last modified: 2026-10-02
 // ---
 use serde::{Deserialize, Serialize};
 
@@ -33,14 +33,6 @@ pub struct MarketInstrument {
 pub struct MarketSearchResult {
     pub results: Vec<MarketInstrument>,
     pub categories: Vec<String>,
-}
-
-#[derive(Clone, Debug, Serialize, Deserialize)]
-pub struct MarketMover {
-    pub symbol: String,
-    pub name: String,
-    pub change_percent: f64,
-    pub positive: bool,
 }
 
 fn mock_ticker() -> MarketTicker {
@@ -113,16 +105,6 @@ fn fallback_market_search(_payload: &serde_json::Value) -> Option<MarketSearchRe
     None
 }
 
-fn mock_top_performers() -> Vec<MarketMover> {
-    vec![
-        MarketMover { symbol: "SOL/USDT".into(), name: "Solana".into(), change_percent: 8.42, positive: true },
-        MarketMover { symbol: "BTC/USDT".into(), name: "Bitcoin".into(), change_percent: 5.9, positive: true },
-        MarketMover { symbol: "NVDA".into(), name: "NVIDIA Corp.".into(), change_percent: 4.15, positive: true },
-        MarketMover { symbol: "GLD".into(), name: "SPDR Gold Shares".into(), change_percent: 2.3, positive: true },
-        MarketMover { symbol: "ETH/USDT".into(), name: "Ethereum".into(), change_percent: -1.85, positive: false },
-    ]
-}
-
 pub struct MarketsHandler {
     client: ApiClient,
     mode: AppMode,
@@ -176,15 +158,5 @@ impl MarketsHandler {
                 .unwrap_or_else(|| search_mock_instruments(query, category)),
             Err(_) => search_mock_instruments(query, category),
         }
-    }
-
-    pub async fn get_top_performers(&self) -> Vec<MarketMover> {
-        if self.mode == AppMode::Mock {
-            return mock_top_performers();
-        }
-        self.client
-            .get::<Vec<MarketMover>>("/markets/top-performers")
-            .await
-            .unwrap_or_else(|_| mock_top_performers())
     }
 }

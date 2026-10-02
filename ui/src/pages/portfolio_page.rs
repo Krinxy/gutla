@@ -1,75 +1,161 @@
 // ---
 // Owner: Krinxy <dominic.bechtold@icloud.com>
 // Contributors: Krinxy <dominic.bechtold@icloud.com>
-// Last modified: 2026-09-26
+// Last modified: 2026-10-02
 // ---
 use leptos::*;
 
-use crate::handlers::portfolio_handler::PortfolioHandler;
+use crate::components::algorithms::algo_badge::AlgoBadge;
+use crate::handlers::portfolio_handler::{Holding, PortfolioHandler};
+use crate::infra::number_format::NumberFormat;
 
-fn format_usd(value: f64) -> String {
-    format!("${value:.2}")
+fn pnl_cell_class(percent: f64) -> &'static str {
+    if percent >= 10.0 {
+        "bg-up-bg px-3 py-2.5 font-mono font-bold text-up"
+    } else if percent >= 0.0 {
+        "px-3 py-2.5 font-mono font-bold text-up"
+    } else if percent > -5.0 {
+        "px-3 py-2.5 font-mono font-bold text-down"
+    } else {
+        "bg-down-bg px-3 py-2.5 font-mono font-bold text-down"
+    }
+}
+
+fn day_cell_class(percent: f64) -> &'static str {
+    if percent >= 0.0 {
+        "px-3 py-2.5 font-mono text-up"
+    } else {
+        "px-3 py-2.5 font-mono text-down"
+    }
+}
+
+fn invested(holding: &Holding) -> f64 {
+    holding.quantity * holding.avg_entry_price
+}
+
+fn day_change_usd(holding: &Holding) -> f64 {
+    holding.market_value - holding.market_value / (1.0 + holding.day_change_percent / 100.0)
+}
+
+fn kpi(label: &'static str, value: String, color: &'static str) -> impl IntoView {
+    view! {
+        <div class="glass-card rounded-2xl p-3.5">
+            <div class="text-[10px] uppercase tracking-wide text-ink-faint">{label}</div>
+            <div class=format!("mt-1 font-mono text-xl font-extrabold {color}")>{value}</div>
+        </div>
+    }
 }
 
 #[component]
 pub fn PortfolioPage() -> impl IntoView {
-    let summary = create_resource(|| (), |_| async move { PortfolioHandler::new().get_dashboard_summary().await });
     let holdings = create_resource(|| (), |_| async move { PortfolioHandler::new().get_holdings().await });
 
+    let totals = move || {
+        let rows = holdings.get().unwrap_or_default();
+        let value: f64 = rows.iter().map(|row| row.market_value).sum();
+        let cost: f64 = rows.iter().map(invested).sum();
+        let day: f64 = rows.iter().map(day_change_usd).sum();
+        (value, cost, day)
+    };
+
+    let groups = move || {
+        let rows = holdings.get().unwrap_or_default();
+        let mut categories: Vec<String> = Vec::new();
+        for row in &rows {
+            if !categories.contains(&row.category) {
+                categories.push(row.category.clone());
+            }
+        }
+        categories
+            .into_iter()
+            .map(|category| {
+                let members: Vec<Holding> = rows.iter().filter(|row| row.category == category).cloned().collect();
+                (category, members)
+            })
+            .collect::<Vec<_>>()
+    };
+
     view! {
-        <div class="flex h-full flex-col gap-2.5 p-4">
-            <div class="flex items-center gap-6 px-1">
+        <div class="flex h-full flex-col gap-3 p-4">
+            <div class="flex items-center gap-5 px-1">
                 <span class="text-[15px] font-extrabold">"gutla / portfolio"</span>
-                {move || summary.get().map(|value| {
-                    let count = holdings.get().map(|rows| rows.len()).unwrap_or(0);
-                    view! {
-                        <span class="font-mono text-xl font-extrabold">{format!("${:.2}", value.portfolio_value)}</span>
-                        <span class="font-mono text-[13px] font-bold text-up">{format!("\u{25b2} +{}%", value.change_percent)}</span>
-                        <span class="font-mono text-xs text-ink-faint">{format!("{count} holdings")}</span>
-                    }
-                })}
             </div>
 
-            <div class="min-h-0 grow overflow-y-auto rounded-xl border border-border bg-surface">
+            <div class="grid grid-cols-4 gap-3">
+                {move || {
+                    let (value, cost, day) = totals();
+                    let pnl = value - cost;
+                    let pnl_percent = if cost > 0.0 { pnl / cost * 100.0 } else { 0.0 };
+                    let pnl_color = if pnl >= 0.0 { "text-up" } else { "text-down" };
+                    let day_color = if day >= 0.0 { "text-up" } else { "text-down" };
+                    view! {
+                        {kpi("Total value", NumberFormat::usd(value), "")}
+                        {kpi("Invested", NumberFormat::usd(cost), "")}
+                        {kpi("Unrealized P&L", format!("{} ({})", NumberFormat::signed_usd(pnl), NumberFormat::signed_percent(pnl_percent)), pnl_color)}
+                        {kpi("Today", NumberFormat::signed_usd(day), day_color)}
+                    }
+                }}
+            </div>
+
+            <div class="glass-card min-h-0 grow overflow-y-auto rounded-2xl p-4">
                 <table class="w-full text-left text-[12px]">
                     <thead>
                         <tr class="border-b border-border text-[10px] uppercase tracking-wide text-ink-faint">
                             <th class="px-3 py-2.5 font-medium">"Asset"</th>
                             <th class="px-3 py-2.5 font-medium">"Quantity"</th>
-                            <th class="px-3 py-2.5 font-medium">"Avg entry"</th>
-                            <th class="px-3 py-2.5 font-medium">"Current price"</th>
-                            <th class="px-3 py-2.5 font-medium">"Market value"</th>
-                            <th class="px-3 py-2.5 font-medium">"Unrealized PnL"</th>
-                            <th class="px-3 py-2.5 font-medium">"Allocation"</th>
+                            <th class="px-3 py-2.5 font-medium">"Invested"</th>
+                            <th class="px-3 py-2.5 font-medium">"Value"</th>
+                            <th class="px-3 py-2.5 font-medium">"P&L"</th>
+                            <th class="px-3 py-2.5 font-medium">"P&L %"</th>
+                            <th class="px-3 py-2.5 font-medium">"Today"</th>
+                            <th class="px-3 py-2.5 font-medium">"Share"</th>
+                            <th class="px-3 py-2.5 font-medium">"Algo"</th>
                         </tr>
                     </thead>
                     <tbody>
-                        {move || holdings.get().unwrap_or_default().into_iter().map(|holding| {
-                            let pnl_color = if holding.unrealized_pnl_percent >= 0.0 { "text-up" } else { "text-down" };
-                            let pnl_sign = if holding.unrealized_pnl_percent >= 0.0 { "+" } else { "" };
-                            let width = format!("width: {}%", holding.allocation_percent);
+                        {move || groups().into_iter().map(|(category, members)| {
+                            let group_value: f64 = members.iter().map(|row| row.market_value).sum();
+                            let group_cost: f64 = members.iter().map(invested).sum();
+                            let group_pnl = group_value - group_cost;
+                            let group_percent = if group_cost > 0.0 { group_pnl / group_cost * 100.0 } else { 0.0 };
+                            let group_share: f64 = members.iter().map(|row| row.allocation_percent).sum();
                             view! {
-                                <tr class="border-b border-border last:border-0">
-                                    <td class="px-3 py-2.5">
-                                        <div class="font-mono font-bold">{holding.symbol}</div>
-                                        <div class="text-[10px] text-ink-faint">{holding.name}</div>
-                                    </td>
-                                    <td class="px-3 py-2.5 font-mono">{holding.quantity}</td>
-                                    <td class="px-3 py-2.5 font-mono">{format_usd(holding.avg_entry_price)}</td>
-                                    <td class="px-3 py-2.5 font-mono">{format_usd(holding.current_price)}</td>
-                                    <td class="px-3 py-2.5 font-mono font-bold">{format_usd(holding.market_value)}</td>
-                                    <td class=format!("px-3 py-2.5 font-mono font-bold {pnl_color}")>
-                                        {format!("{pnl_sign}{:.2}%", holding.unrealized_pnl_percent)}
-                                    </td>
-                                    <td class="px-3 py-2.5">
-                                        <div class="flex items-center gap-1.5">
-                                            <div class="h-1.5 w-16 overflow-hidden rounded-full bg-surface-2">
-                                                <div class="h-full rounded-full bg-accent" style=width></div>
-                                            </div>
-                                            <span class="font-mono text-ink-faint">{format!("{}%", holding.allocation_percent)}</span>
-                                        </div>
-                                    </td>
+                                <tr class="bg-surface-2">
+                                    <td class="px-3 py-2 font-bold" colspan="3">{format!("{}  \u{b7}  {} position(s)", PortfolioHandler::category_label(&category), members.len())}</td>
+                                    <td class="px-3 py-2 font-mono font-bold">{NumberFormat::usd(group_value)}</td>
+                                    <td class="px-3 py-2 font-mono font-bold">{NumberFormat::signed_usd(group_pnl)}</td>
+                                    <td class=pnl_cell_class(group_percent)>{NumberFormat::signed_percent(group_percent)}</td>
+                                    <td class="px-3 py-2"></td>
+                                    <td class="px-3 py-2 font-mono font-bold">{format!("{group_share:.1}%")}</td>
+                                    <td class="px-3 py-2"></td>
                                 </tr>
+                                {members.into_iter().map(|holding| {
+                                    let pnl = holding.market_value - invested(&holding);
+                                    let share_width = format!("width: {:.1}%", holding.allocation_percent);
+                                    view! {
+                                        <tr class="border-b border-border last:border-0">
+                                            <td class="px-3 py-2.5">
+                                                <div class="font-mono font-bold">{holding.symbol.clone()}</div>
+                                                <div class="text-[10px] text-ink-faint">{holding.name.clone()}</div>
+                                            </td>
+                                            <td class="px-3 py-2.5 font-mono">{holding.quantity}</td>
+                                            <td class="px-3 py-2.5 font-mono">{NumberFormat::usd(invested(&holding))}</td>
+                                            <td class="px-3 py-2.5 font-mono font-bold">{NumberFormat::usd(holding.market_value)}</td>
+                                            <td class=day_cell_class(pnl)>{NumberFormat::signed_usd(pnl)}</td>
+                                            <td class=pnl_cell_class(holding.unrealized_pnl_percent)>{NumberFormat::signed_percent(holding.unrealized_pnl_percent)}</td>
+                                            <td class=day_cell_class(holding.day_change_percent)>{NumberFormat::signed_percent(holding.day_change_percent)}</td>
+                                            <td class="px-3 py-2.5">
+                                                <div class="flex items-center gap-1.5">
+                                                    <div class="h-1.5 w-14 overflow-hidden rounded-full bg-surface-2">
+                                                        <div class="h-full rounded-full bg-accent" style=share_width></div>
+                                                    </div>
+                                                    <span class="font-mono text-ink-faint">{format!("{:.1}%", holding.allocation_percent)}</span>
+                                                </div>
+                                            </td>
+                                            <td class="px-3 py-2.5"><AlgoBadge code=holding.algo_code.clone()/></td>
+                                        </tr>
+                                    }
+                                }).collect_view()}
                             }
                         }).collect_view()}
                     </tbody>

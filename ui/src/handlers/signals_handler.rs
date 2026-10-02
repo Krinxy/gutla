@@ -1,7 +1,7 @@
 // ---
 // Owner: Krinxy <dominic.bechtold@icloud.com>
 // Contributors: Krinxy <dominic.bechtold@icloud.com>
-// Last modified: 2026-09-26
+// Last modified: 2026-10-02
 // ---
 use serde::{Deserialize, Serialize};
 
@@ -14,6 +14,27 @@ pub struct Signal {
     pub action: String,
     pub confidence: f64,
     pub positive: bool,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct SignalVote {
+    pub code: String,
+    pub action: String,
+    pub confidence: f64,
+    pub weight: f64,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct EnsembleSignal {
+    pub time: String,
+    pub symbol: String,
+    pub votes: Vec<SignalVote>,
+}
+
+impl EnsembleSignal {
+    pub fn combined_confidence(&self) -> f64 {
+        self.votes.iter().map(|vote| vote.weight * vote.confidence).sum()
+    }
 }
 
 fn mock_signals() -> Vec<Signal> {
@@ -35,6 +56,72 @@ impl SignalsHandler {
             client: ApiClient::new(config.java_base_url),
             mode: config.mode,
         }
+    }
+
+    pub const UNCERTAIN_THRESHOLD: f64 = 0.55;
+
+    fn mock_vote(code: &str, action: &str, confidence: f64, weight: f64) -> SignalVote {
+        SignalVote { code: code.into(), action: action.into(), confidence, weight }
+    }
+
+    fn mock_ensemble_signals() -> Vec<EnsembleSignal> {
+        vec![
+            EnsembleSignal {
+                time: "2026-10-01T09:14:00Z".into(),
+                symbol: "BTC/USDT".into(),
+                votes: vec![
+                    Self::mock_vote("CNN2", "BUY", 0.62, 0.5),
+                    Self::mock_vote("XGB", "SELL", 0.41, 0.3),
+                    Self::mock_vote("JEV", "BUY", 0.35, 0.2),
+                ],
+            },
+            EnsembleSignal {
+                time: "2026-10-01T07:02:00Z".into(),
+                symbol: "ETH/USDT".into(),
+                votes: vec![
+                    Self::mock_vote("CNN2", "BUY", 0.81, 0.5),
+                    Self::mock_vote("XGB", "BUY", 0.74, 0.3),
+                    Self::mock_vote("JEV", "BUY", 0.70, 0.2),
+                ],
+            },
+            EnsembleSignal {
+                time: "2026-09-30T22:40:00Z".into(),
+                symbol: "SOL/USDT".into(),
+                votes: vec![Self::mock_vote("RLB", "BUY", 0.52, 0.6), Self::mock_vote("JEV", "BUY", 0.44, 0.4)],
+            },
+            EnsembleSignal {
+                time: "2026-09-30T15:31:00Z".into(),
+                symbol: "AAPL".into(),
+                votes: vec![
+                    Self::mock_vote("CNN2", "SELL", 0.58, 0.4),
+                    Self::mock_vote("XGB", "BUY", 0.45, 0.4),
+                    Self::mock_vote("JEV", "HOLD", 0.52, 0.2),
+                ],
+            },
+            EnsembleSignal {
+                time: "2026-09-30T11:08:00Z".into(),
+                symbol: "SPY".into(),
+                votes: vec![Self::mock_vote("XGB", "BUY", 0.77, 0.7), Self::mock_vote("CNN2", "BUY", 0.69, 0.3)],
+            },
+        ]
+    }
+
+    pub async fn get_ensemble_signals(&self) -> Vec<EnsembleSignal> {
+        if self.mode == AppMode::Mock {
+            return Self::mock_ensemble_signals();
+        }
+        self.client
+            .get::<Vec<EnsembleSignal>>("/algorithms/ensemble-signals")
+            .await
+            .unwrap_or_else(|_| Self::mock_ensemble_signals())
+    }
+
+    pub async fn get_uncertain_signals(&self) -> Vec<EnsembleSignal> {
+        self.get_ensemble_signals()
+            .await
+            .into_iter()
+            .filter(|signal| signal.combined_confidence() < Self::UNCERTAIN_THRESHOLD)
+            .collect()
     }
 
     pub async fn get_signals(&self) -> Vec<Signal> {

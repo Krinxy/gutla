@@ -27,6 +27,7 @@ features = [
     "ResizeObserverEntry",
     "ResizeObserverBoxOptions",
     "ResizeObserverOptions",
+    "KeyboardEvent",
     "MouseEvent",
     "Window",
 ]

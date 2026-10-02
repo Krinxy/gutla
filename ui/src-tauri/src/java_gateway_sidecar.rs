@@ -1,7 +1,7 @@
 // ---
 // Owner: Krinxy <dominic.bechtold@icloud.com>
 // Contributors: Krinxy <dominic.bechtold@icloud.com>
-// Last modified: 2026-09-26
+// Last modified: 2026-10-02
 // ---
 use std::path::PathBuf;
 use std::process::{Child, Command};
@@ -57,7 +57,7 @@ impl JavaGatewaySidecar {
         command
             .arg("-cp")
             .arg(&classes_dir)
-            .arg("com.gutla.api.Main")
+            .arg("gutla.Main")
             .env("GUTLA_APP_ROOT", &self.repo_root);
         Self::configure_silent(&mut command);
         match command.spawn() {

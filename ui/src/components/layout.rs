@@ -1,7 +1,9 @@
 // ---
 // Owner: Krinxy <dominic.bechtold@icloud.com>
 // Contributors: Krinxy <dominic.bechtold@icloud.com>
-// Last modified: 2026-09-26
+// Last modified: 2026-10-02
 // ---
-pub mod nav_item;
-pub mod sidebar;
+pub mod intro_splash;
+pub mod nav_dock;
+pub mod nav_dock_item;
+pub mod page_header;

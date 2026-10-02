@@ -1,15 +1,15 @@
 // ---
 // Owner: Krinxy <dominic.bechtold@icloud.com>
 // Contributors: Krinxy <dominic.bechtold@icloud.com>
-// Last modified: 2026-09-26
+// Last modified: 2026-10-02
 // ---
 use leptos::*;
 
 use crate::handlers::uptime_handler::UptimeHandler;
 
 #[component]
-pub fn UptimePanel() -> impl IntoView {
-    let uptime = create_resource(|| (), |_| async move { UptimeHandler::new().get_service_uptime("java").await });
+pub fn UptimePanel(#[prop(default = "java".to_string(), into)] service: String) -> impl IntoView {
+    let uptime = create_resource(move || service.clone(), |service| async move { UptimeHandler::new().get_service_uptime(&service).await });
 
     view! {
         <div class="flex h-full flex-col rounded-xl border border-border bg-surface p-2.5">

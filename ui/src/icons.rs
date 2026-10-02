@@ -1,7 +1,7 @@
 // ---
 // Owner: Krinxy <dominic.bechtold@icloud.com>
 // Contributors: Krinxy <dominic.bechtold@icloud.com>
-// Last modified: 2026-09-26
+// Last modified: 2026-10-02
 // ---
 use leptos::*;
 
@@ -25,6 +25,11 @@ fn icon_path(kind: &str) -> &'static str {
         "pencil" => r#"<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>"#,
         "triangle" => r#"<path d="M12 3l9 18H3z"/>"#,
         "eraser" => r#"<path d="M16 3l5 5-9.5 9.5H7L2.5 13z"/><path d="M9 21h10"/>"#,
+        "list" => r#"<path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/>"#,
+        "layers" => r#"<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>"#,
+        "alert" => r#"<path d="M12 3l9 17H3z"/><path d="M12 10v4M12 17h.01"/>"#,
+        "plane" => r#"<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>"#,
+        "chevron-down" => r#"<path d="M6 9l6 6 6-6"/>"#,
         "check" => r#"<path d="M20 6L9 17l-5-5"/>"#,
         _ => "",
     }
