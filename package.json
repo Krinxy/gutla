@@ -2,10 +2,11 @@
   "name": "gutla",
   "private": true,
   "scripts": {
-    "gutla:up": "docker run -d --rm -p 9200:9200 -v gutla-es-data:/usr/share/elasticsearch/data --name gutla-elasticsearch -e discovery.type=single-node -e xpack.security.enabled=false -e ES_JAVA_OPTS=\"-Xms512m -Xmx512m\" docker.elastic.co/elasticsearch/elasticsearch:8.15.0 && pnpm gutla:java:build && pnpm gutla:search:seed && pnpm dlx concurrently -n python,tauri -c blue,green \"uv run --project api/python gutla-api-python\" \"cd ui/src-tauri && cargo tauri dev\"",
+    "gutla:install": "node tools/gutla_install_runner.mjs",
+    "gutla:up": "node tools/gutla_preflight_runner.mjs && node tools/elasticsearch_starter.mjs && pnpm gutla:java:build && pnpm gutla:search:seed && pnpm dlx concurrently -k -n python,tauri -c blue,green \"node tools/uv_project_runner.mjs api/python gutla-api-python\" \"cd ui/src-tauri && cargo tauri dev\"",
     "gutla:down": "docker stop gutla-elasticsearch",
-    "gutla:health": "uv run --project api/python gutla-healthcheck",
+    "gutla:health": "node tools/uv_project_runner.mjs api/python gutla-healthcheck",
     "gutla:java:build": "node tools/java_build_runner.mjs",
-    "gutla:search:seed": "cd api/java && java -cp out gutla.SearchSeedRunner"
+    "gutla:search:seed": "node tools/java_run_runner.mjs gutla.SearchSeedRunner"
   }
 }

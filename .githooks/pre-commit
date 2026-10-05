@@ -1,2 +1,8 @@
 #!/bin/sh
-python tools/hooks/header_stamper.py
+if command -v uv >/dev/null 2>&1; then
+  uv run --no-project tools/hooks/header_stamper.py
+elif command -v python3 >/dev/null 2>&1; then
+  python3 tools/hooks/header_stamper.py
+else
+  python tools/hooks/header_stamper.py
+fi

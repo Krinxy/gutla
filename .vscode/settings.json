@@ -1,3 +1,5 @@
 {
-    "cmake.sourceDirectory": "C:/Users/domin/Documents/github/gutla/api/cpp"
+    "cmake.sourceDirectory": "C:/Users/domin/Documents/github/gutla/api/cpp",
+    "java.project.sourcePaths": ["api/java/src"],
+    "java.project.outputPath": "api/java/out"
 }

@@ -1,12 +1,13 @@
 // ---
 // Owner: Krinxy <dominic.bechtold@icloud.com>
 // Contributors: Krinxy <dominic.bechtold@icloud.com>
-// Last modified: 2026-10-02
+// Last modified: 2026-10-05
 // ---
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync, statSync } from "node:fs";
+import { readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { JavaExecutableResolver } from "./java_executable_resolver.mjs";
 
 class JavaBuildRunner {
   constructor() {
@@ -14,34 +15,7 @@ class JavaBuildRunner {
     this.javaDir = join(this.toolsDir, "..", "api", "java");
     this.srcDir = join(this.javaDir, "src");
     this.outDir = join(this.javaDir, "out");
-    this.windowsAdoptiumRoot = "C:\\Program Files\\Eclipse Adoptium";
-  }
-
-  _javacCandidates() {
-    const candidates = ["javac"];
-    if (process.env.JAVA_HOME) {
-      candidates.push(join(process.env.JAVA_HOME, "bin", process.platform === "win32" ? "javac.exe" : "javac"));
-    }
-    if (process.platform === "win32" && existsSync(this.windowsAdoptiumRoot)) {
-      const jdkDirs = readdirSync(this.windowsAdoptiumRoot)
-        .filter((name) => name.toLowerCase().includes("jdk"))
-        .sort()
-        .reverse();
-      for (const dir of jdkDirs) {
-        candidates.push(join(this.windowsAdoptiumRoot, dir, "bin", "javac.exe"));
-      }
-    }
-    return candidates;
-  }
-
-  _resolveJavac() {
-    for (const candidate of this._javacCandidates()) {
-      const probe = spawnSync(candidate, ["-version"], { stdio: "ignore" });
-      if (!probe.error) {
-        return candidate;
-      }
-    }
-    return null;
+    this.resolver = new JavaExecutableResolver();
   }
 
   _collectJavaFiles(dir) {
@@ -58,7 +32,7 @@ class JavaBuildRunner {
   }
 
   run() {
-    const javac = this._resolveJavac();
+    const javac = this.resolver.resolve("javac");
     if (javac === null) {
       console.error(
         "No javac found on PATH, JAVA_HOME, or a known Eclipse Adoptium install directory. " +
