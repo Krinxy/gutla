@@ -19,7 +19,7 @@ Owns instrument search, tickers, order books, and candle data.
 
 Owns holdings, positions, and the dashboard summary figures.
 
-- **Data**: `DashboardSummary`, `Holding`, `Position` (`ui/src/handlers/portfolio_handler.rs`, `positions_handler.rs`).
+- **Data**: `DashboardSummary`, `Holding`, `Position`, orders (`ui/src/handlers/portfolio_handler.rs`, `positions_handler.rs`, `orders_handler.rs`).
 - **Real backend**: none yet — entirely mock.
 - **User stories**:
   - "As the owner, I see my portfolio value and today's holdings" — depends on the Shared Kernel's `ApiClient` only; no cross-context dependency today, but will eventually need real trade/position data from wherever the bot's execution layer ends up living (not built yet).
@@ -47,7 +47,7 @@ Owns algorithm training/selection and the dataset/model bootstrap pipeline.
 
 Owns service health, deployment mode, and user-facing runtime configuration.
 
-- **Data**: `UserSettings` (`ui/src/handlers/settings_handler.rs`); `ServiceHealthRow`, `MlopsSummary` (`ui/src/handlers/mlops_handler.rs`); `UptimeStatus` (`ui/src/handlers/uptime_handler.rs`).
+- **Data**: `UserSettings` (`ui/src/handlers/settings_handler.rs`); `ServiceHealthRow`, `MlopsSummary` (`ui/src/handlers/mlops_handler.rs`); `UptimeStatus` (`ui/src/handlers/uptime_handler.rs`); window size (`window_size_handler.rs`) and the per-device preferences stored locally — transparent mode, chart colors, algo mapping (`ui/src/infra/*_preference.rs`) — plus the Tauri side that positions and reports the frameless overlay window (`ui/src-tauri/src/window_*.rs`, `ipc_commands.rs`, bridged by `ui/src/infra/tauri_bridge.rs`).
 - **Real backend**: `GET /<language>/api/v1/health` on both `api/java` and `api/python`, genuinely live (`UptimeHandler` pings whichever service name it's given).
 - **User stories**:
   - "As the owner, I see which backend services are up and their deployment shape" — depends on the Shared Kernel's `HealthResponse` shape (below) and on `gutla-healthcheck` (`api/python`'s console script) for the equivalent server-side check.
@@ -61,6 +61,10 @@ Resources more than one bounded context depends on. Nothing here may be duplicat
 - **`Registry` pattern** — a shared *concept*, not shared *code* (can't share an implementation across Python/Java/Rust): `config/src/gutla_connectors/registry/registry.py`, `api/java/src/gutla/registry/Registry.java`, and the frontend's `ui/src/infra/mapper_registry.rs` (`MapperRegistry`, format → domain-DTO with a fallback — the Handler-isolation pattern's mapping layer, currently demonstrated on `MarketsHandler::search_market_instruments`, the one live-wired call). Each is the idiomatic version of the same register/resolve shape for its language, per root `CLAUDE.md`'s "Language freedom" rule.
 - **`gutla_connectors`** (`config/src/gutla_connectors/`) — LLM providers (`llm/`), the new `ExternalApiClientFactory`/`ExternalApiClient` (`clients/`, Phase C), `PostgresConnector`/`ElasticsearchConnector`/`VectorStoreConnector` (`database/`, `search/`). Consumed today by `agentic/` (nothing live yet) and by whichever `api/python` route eventually needs Postgres/an LLM; `api/java` cannot import this package (different language), so any Java-side external client needs its own Java implementation — see `api/java`'s own `ElasticsearchConnector`, which duplicates the *shape* of `gutla_connectors`' Elasticsearch connector for exactly that reason.
 - **`ApiClient`** (`ui/src/infra/api_client.rs`) — the one HTTP-fetch wrapper every frontend handler uses; no handler calls `gloo_net` directly.
+
+## Dev tooling
+
+Not a bounded context, but part of how every context gets started: `pnpm gutla:install` and the `gutla:up` preflight (`tools/gutla_install_runner.mjs`, `tools/gutla_preflight_runner.mjs`) ensure JDK 21, uv, the Python workspace, the Rust/Tauri toolchain and Docker are present, and the `tools/*_resolver.mjs`/`*_runner.mjs` scripts locate each executable by absolute path instead of trusting a possibly stale shell `PATH`. Details live in root `CLAUDE.md`'s "Local commands" section.
 
 ## What this map does not do
 
