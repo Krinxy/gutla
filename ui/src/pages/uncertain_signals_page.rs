@@ -1,7 +1,7 @@
 // ---
 // Owner: Krinxy <dominic.bechtold@icloud.com>
 // Contributors: Krinxy <dominic.bechtold@icloud.com>
-// Last modified: 2026-10-02
+// Last modified: 2026-10-05
 // ---
 use leptos::*;
 
@@ -35,10 +35,11 @@ pub fn UncertainSignalsPage() -> impl IntoView {
     view! {
         <div class="flex h-full flex-col gap-3 p-4">
             <PageHeader
-                title="Unsure signals"
+                title="unsure signals"
                 subtitle=format!("Moments where the weighted algo combination stayed below {threshold_percent:.0}% confidence")
             />
             <div class="glass-card flex items-center gap-4 rounded-2xl p-3.5">
+                <span class="font-mono text-[13px] font-extrabold">{move || signals.get().unwrap_or_default().len()}</span>
                 <span class="text-[11px] font-bold uppercase tracking-wide text-ink-soft">"Weakest algos in these moments"</span>
                 {move || weakest().into_iter().map(|(code, average)| view! {
                     <span class="rounded-full bg-surface-2 px-2.5 py-1 font-mono text-[11px]">
@@ -50,12 +51,26 @@ pub fn UncertainSignalsPage() -> impl IntoView {
             <div class="grid min-h-0 grow grid-cols-2 content-start gap-3 overflow-y-auto">
                 {move || signals.get().unwrap_or_default().into_iter().map(|signal| {
                     let combined = signal.combined_confidence();
+                    let disagrees = signal.votes_disagree();
+                    let split = signal.action_split();
                     view! {
                         <div class="glass-card rounded-2xl p-4">
                             <div class="flex items-center justify-between">
-                                <span class="font-mono text-[14px] font-extrabold">{signal.symbol.clone()}</span>
+                                <div class="flex items-center gap-2">
+                                    <span class="font-mono text-[14px] font-extrabold">{signal.symbol.clone()}</span>
+                                    {disagrees.then(|| view! {
+                                        <span class="rounded-full bg-down-bg px-2 py-0.5 text-[9px] font-bold text-down">"votes split"</span>
+                                    })}
+                                </div>
                                 <span class="font-mono text-[10px] text-ink-faint">{DateFormat::short_datetime(&signal.time)}</span>
                             </div>
+                            {disagrees.then(|| view! {
+                                <div class="mt-1 flex gap-2 text-[10px] text-ink-faint">
+                                    {split.into_iter().map(|(action, count)| view! {
+                                        <span>{format!("{count}\u{d7} {action}")}</span>
+                                    }).collect_view()}
+                                </div>
+                            })}
                             <div class="relative mt-3 h-2 rounded-full bg-surface-2">
                                 <div class="h-full rounded-full bg-accent" style=format!("width: {:.1}%", combined * 100.0)></div>
                                 <div class="absolute -top-1 h-4 w-0.5 bg-white/70" style=format!("left: {threshold_percent}%")></div>

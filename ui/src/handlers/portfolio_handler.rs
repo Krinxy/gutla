@@ -1,7 +1,7 @@
 // ---
 // Owner: Krinxy <dominic.bechtold@icloud.com>
 // Contributors: Krinxy <dominic.bechtold@icloud.com>
-// Last modified: 2026-10-02
+// Last modified: 2026-10-05
 // ---
 use serde::{Deserialize, Serialize};
 
@@ -36,6 +36,13 @@ pub struct Holding {
 pub struct ValuePoint {
     pub label: String,
     pub value: f64,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct ValueMoveAttribution {
+    pub label: String,
+    pub deposit_usd: f64,
+    pub trade_pnl_usd: f64,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -132,6 +139,31 @@ impl PortfolioHandler {
             .collect()
     }
 
+    fn mock_value_attribution() -> Vec<ValueMoveAttribution> {
+        let total: f64 = Self::mock_holdings().iter().map(|holding| holding.market_value).sum();
+        let rows: [(&str, f64, f64); 12] = [
+            ("Nov", 0.62, 0.0),
+            ("Dec", 0.02, 0.02),
+            ("Jan", 0.0, -0.02),
+            ("Feb", 0.03, 0.04),
+            ("Mar", 0.0, 0.04),
+            ("Apr", 0.0, -0.03),
+            ("May", 0.05, 0.03),
+            ("Jun", 0.0, 0.06),
+            ("Jul", 0.0, -0.03),
+            ("Aug", 0.04, 0.05),
+            ("Sep", 0.0, 0.05),
+            ("Oct", 0.0, 0.03),
+        ];
+        rows.into_iter()
+            .map(|(label, deposit_factor, trade_pnl_factor)| ValueMoveAttribution {
+                label: label.to_string(),
+                deposit_usd: total * deposit_factor,
+                trade_pnl_usd: total * trade_pnl_factor,
+            })
+            .collect()
+    }
+
     pub fn allocation_from_holdings(holdings: &[Holding]) -> Vec<AllocationSlice> {
         let total: f64 = holdings.iter().map(|holding| holding.market_value).sum();
         let mut slices: Vec<AllocationSlice> = Vec::new();
@@ -151,6 +183,13 @@ impl PortfolioHandler {
         }
         slices.sort_by(|left, right| right.value.partial_cmp(&left.value).unwrap_or(std::cmp::Ordering::Equal));
         slices
+    }
+
+    pub fn top_holdings_in_category(category: &str, holdings: &[Holding]) -> Vec<Holding> {
+        let mut matches: Vec<Holding> = holdings.iter().filter(|holding| holding.category == category).cloned().collect();
+        matches.sort_by(|left, right| right.unrealized_pnl_percent.partial_cmp(&left.unrealized_pnl_percent).unwrap_or(std::cmp::Ordering::Equal));
+        matches.truncate(3);
+        matches
     }
 
     pub async fn get_dashboard_summary(&self) -> DashboardSummary {
@@ -186,5 +225,15 @@ impl PortfolioHandler {
     pub async fn get_allocation(&self) -> Vec<AllocationSlice> {
         let holdings = self.get_holdings().await;
         Self::allocation_from_holdings(&holdings)
+    }
+
+    pub async fn get_value_attribution(&self) -> Vec<ValueMoveAttribution> {
+        if self.mode == AppMode::Mock {
+            return Self::mock_value_attribution();
+        }
+        self.client
+            .get::<Vec<ValueMoveAttribution>>("/portfolio/value-attribution")
+            .await
+            .unwrap_or_else(|_| Self::mock_value_attribution())
     }
 }

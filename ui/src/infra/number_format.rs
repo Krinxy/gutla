@@ -1,7 +1,7 @@
 // ---
 // Owner: Krinxy <dominic.bechtold@icloud.com>
 // Contributors: Krinxy <dominic.bechtold@icloud.com>
-// Last modified: 2026-10-02
+// Last modified: 2026-10-05
 // ---
 pub struct NumberFormat;
 
@@ -35,5 +35,25 @@ impl NumberFormat {
     pub fn signed_percent(value: f64) -> String {
         let sign = if value >= 0.0 { "+" } else { "" };
         format!("{sign}{value:.2}%")
+    }
+
+    pub fn compact_usd(value: f64) -> String {
+        let sign = if value < 0.0 { "-" } else { "" };
+        let magnitude = value.abs();
+        if magnitude >= 10_000.0 {
+            format!("{sign}${:.1}k", magnitude / 1_000.0)
+        } else {
+            format!("{sign}${}", Self::grouped(magnitude, 0))
+        }
+    }
+
+    pub fn signed_compact_usd(value: f64) -> String {
+        let sign = if value < 0.0 { "-" } else { "+" };
+        let magnitude = value.abs();
+        if magnitude >= 10_000.0 {
+            format!("{sign}${:.1}k", magnitude / 1_000.0)
+        } else {
+            format!("{sign}${}", Self::grouped(magnitude, 0))
+        }
     }
 }

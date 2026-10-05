@@ -1,7 +1,7 @@
 // ---
 // Owner: Krinxy <dominic.bechtold@icloud.com>
 // Contributors: Krinxy <dominic.bechtold@icloud.com>
-// Last modified: 2026-10-02
+// Last modified: 2026-10-05
 // ---
 use std::time::Duration;
 
@@ -10,6 +10,7 @@ use leptos::*;
 use crate::components::infohub::aircraft_detail_card::AircraftDetailCard;
 use crate::components::infohub::flight_cluster_map::FlightClusterMap;
 use crate::components::infohub::kind_multi_select::KindMultiSelect;
+use crate::components::layout::page_header::PageHeader;
 use crate::handlers::flights_handler::{AircraftSnapshot, FlightsHandler};
 use crate::icons::Icon;
 use crate::infra::date_format::DateFormat;
@@ -73,8 +74,7 @@ pub fn InfoHubPage() -> impl IntoView {
 
     view! {
         <div class="flex h-full flex-col gap-2.5 p-4">
-            <div class="flex items-center gap-3 px-1">
-                <span class="text-[15px] font-extrabold">"gutla / info hub"</span>
+            <PageHeader title="info hub">
                 <span class="text-[11px] text-ink-faint">
                     {move || match snapshot.get().fetched_at {
                         Some(time) => format!("{} aircraft \u{b7} last tick {}", snapshot.get().aircraft.len(), DateFormat::short_datetime(&time)),
@@ -83,7 +83,6 @@ pub fn InfoHubPage() -> impl IntoView {
                     }}
                 </span>
                 <span class="text-[11px] text-ink-faint">{move || status.get()}</span>
-                <div class="grow"></div>
                 <select
                     class="glass-card rounded-xl bg-transparent px-2.5 py-1.5 text-[12px] font-medium outline-none"
                     on:change=move |event| hours.set(event_target_value(&event).parse().unwrap_or(6))
@@ -106,7 +105,7 @@ pub fn InfoHubPage() -> impl IntoView {
                     <Icon kind="plane" size=14/>
                     {move || if live.get() { "Live ticker on" } else { "Live ticker" }}
                 </button>
-            </div>
+            </PageHeader>
 
             <div class="grid min-h-0 grow grid-cols-[1.6fr_1fr] gap-2.5">
                 <div class="rounded-xl border border-border bg-surface p-3">

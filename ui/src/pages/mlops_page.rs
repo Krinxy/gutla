@@ -1,10 +1,11 @@
 // ---
 // Owner: Krinxy <dominic.bechtold@icloud.com>
 // Contributors: Krinxy <dominic.bechtold@icloud.com>
-// Last modified: 2026-09-26
+// Last modified: 2026-10-05
 // ---
 use leptos::*;
 
+use crate::components::layout::page_header::PageHeader;
 use crate::components::mlops::service_health_table::ServiceHealthTable;
 use crate::handlers::mlops_handler::MlopsHandler;
 
@@ -16,10 +17,7 @@ pub fn MlopsPage() -> impl IntoView {
 
     view! {
         <div class="flex h-full flex-col gap-3.5 p-4">
-            <div>
-                <h1 class="text-[19px] font-bold">"MLOps"</h1>
-                <div class="mt-0.5 text-xs text-ink-faint">"Service uptime & deployment shape, per service"</div>
-            </div>
+            <PageHeader title="mlops" subtitle="Service uptime & deployment shape, per service"/>
 
             <div class="min-h-0 grow">
                 <ServiceHealthTable rows=rows_signal/>

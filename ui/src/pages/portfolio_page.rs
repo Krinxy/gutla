@@ -1,11 +1,13 @@
 // ---
 // Owner: Krinxy <dominic.bechtold@icloud.com>
 // Contributors: Krinxy <dominic.bechtold@icloud.com>
-// Last modified: 2026-10-02
+// Last modified: 2026-10-05
 // ---
 use leptos::*;
 
 use crate::components::algorithms::algo_badge::AlgoBadge;
+use crate::components::home::value_history_chart::ValueHistoryChart;
+use crate::components::layout::page_header::PageHeader;
 use crate::handlers::portfolio_handler::{Holding, PortfolioHandler};
 use crate::infra::number_format::NumberFormat;
 
@@ -49,6 +51,10 @@ fn kpi(label: &'static str, value: String, color: &'static str) -> impl IntoView
 #[component]
 pub fn PortfolioPage() -> impl IntoView {
     let holdings = create_resource(|| (), |_| async move { PortfolioHandler::new().get_holdings().await });
+    let history = create_resource(|| (), |_| async move { PortfolioHandler::new().get_value_history().await });
+    let attribution = create_resource(|| (), |_| async move { PortfolioHandler::new().get_value_attribution().await });
+    let history_signal = Signal::derive(move || history.get().unwrap_or_default());
+    let attribution_signal = Signal::derive(move || attribution.get().unwrap_or_default());
 
     let totals = move || {
         let rows = holdings.get().unwrap_or_default();
@@ -77,9 +83,7 @@ pub fn PortfolioPage() -> impl IntoView {
 
     view! {
         <div class="flex h-full flex-col gap-3 p-4">
-            <div class="flex items-center gap-5 px-1">
-                <span class="text-[15px] font-extrabold">"gutla / portfolio"</span>
-            </div>
+            <PageHeader title="portfolio"/>
 
             <div class="grid grid-cols-4 gap-3">
                 {move || {
@@ -95,6 +99,14 @@ pub fn PortfolioPage() -> impl IntoView {
                         {kpi("Today", NumberFormat::signed_usd(day), day_color)}
                     }
                 }}
+            </div>
+
+            <div class="glass-card h-[220px] shrink-0 rounded-2xl p-3.5">
+                <div class="mb-2 flex items-center justify-between">
+                    <span class="text-[11px] font-bold uppercase tracking-wide text-ink-soft">"Value over time"</span>
+                    <span class="text-[10px] text-ink-faint">"click a point to see what moved it"</span>
+                </div>
+                <div class="h-[160px]"><ValueHistoryChart points=history_signal attribution=attribution_signal/></div>
             </div>
 
             <div class="glass-card min-h-0 grow overflow-y-auto rounded-2xl p-4">

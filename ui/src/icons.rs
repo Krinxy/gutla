@@ -1,7 +1,7 @@
 // ---
 // Owner: Krinxy <dominic.bechtold@icloud.com>
 // Contributors: Krinxy <dominic.bechtold@icloud.com>
-// Last modified: 2026-10-02
+// Last modified: 2026-10-05
 // ---
 use leptos::*;
 
@@ -30,7 +30,9 @@ fn icon_path(kind: &str) -> &'static str {
         "alert" => r#"<path d="M12 3l9 17H3z"/><path d="M12 10v4M12 17h.01"/>"#,
         "plane" => r#"<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>"#,
         "chevron-down" => r#"<path d="M6 9l6 6 6-6"/>"#,
+        "chevron-right" => r#"<path d="M9 6l6 6-6 6"/>"#,
         "check" => r#"<path d="M20 6L9 17l-5-5"/>"#,
+        "user" => r#"<circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.5-7 8-7s8 3 8 7"/>"#,
         _ => "",
     }
 }

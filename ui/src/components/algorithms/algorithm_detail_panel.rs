@@ -1,11 +1,19 @@
 // ---
 // Owner: Krinxy <dominic.bechtold@icloud.com>
 // Contributors: Krinxy <dominic.bechtold@icloud.com>
-// Last modified: 2026-09-26
+// Last modified: 2026-10-05
 // ---
 use leptos::*;
 
-use crate::handlers::algorithms_handler::AlgorithmDetail;
+use crate::handlers::algorithms_handler::{AlgorithmDetail, AlgorithmStatus};
+
+fn status_color(status: &AlgorithmStatus) -> &'static str {
+    match status {
+        AlgorithmStatus::Active => "text-up",
+        AlgorithmStatus::Idle => "text-ink-faint",
+        AlgorithmStatus::Failed => "text-down",
+    }
+}
 
 fn to_polyline_points(values: &[f64], width: f64, height: f64) -> String {
     let max = values.iter().cloned().fold(1.0_f64, f64::max);
@@ -31,7 +39,7 @@ pub fn AlgorithmDetailPanel(#[prop(into)] detail: Signal<AlgorithmDetail>) -> im
                         <div class="flex items-center gap-2">
                             <h2 class="text-lg font-bold">{detail.name.clone()}</h2>
                             <span class="rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold text-accent-ink">{detail.category.clone()}</span>
-                            <span class="rounded-full border border-border bg-surface-2 px-2 py-0.5 text-[10px] font-bold text-up">
+                            <span class=format!("rounded-full border border-border bg-surface-2 px-2 py-0.5 text-[10px] font-bold {}", status_color(&detail.status))>
                                 {format!("{:?}", detail.status).to_lowercase()}
                             </span>
                         </div>

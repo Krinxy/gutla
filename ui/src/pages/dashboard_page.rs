@@ -1,7 +1,7 @@
 // ---
 // Owner: Krinxy <dominic.bechtold@icloud.com>
 // Contributors: Krinxy <dominic.bechtold@icloud.com>
-// Last modified: 2026-09-26
+// Last modified: 2026-10-05
 // ---
 use leptos::*;
 
@@ -10,6 +10,7 @@ use crate::components::dashboard::positions_panel::PositionsPanel;
 use crate::components::dashboard::price_chart::PriceChart;
 use crate::components::dashboard::signals_panel::SignalsPanel;
 use crate::components::dashboard::uptime_panel::UptimePanel;
+use crate::components::layout::page_header::PageHeader;
 use crate::handlers::portfolio_handler::PortfolioHandler;
 
 fn format_compact_usd(value: f64) -> String {
@@ -22,8 +23,7 @@ pub fn DashboardPage() -> impl IntoView {
 
     view! {
         <div class="flex h-full flex-col gap-2.5 p-4">
-            <div class="flex items-center gap-6 px-1">
-                <span class="text-[15px] font-extrabold">"gutla / dashboard"</span>
+            <PageHeader title="dashboard">
                 {move || summary.get().map(|value| view! {
                     <span class="font-mono text-xl font-extrabold">{format!("${:.2}", value.portfolio_value)}</span>
                     <span class="font-mono text-[13px] font-bold text-up">{format!("\u{25b2} +{}%", value.change_percent)}</span>
@@ -31,12 +31,11 @@ pub fn DashboardPage() -> impl IntoView {
                     <span class="font-mono text-xs text-ink-faint">{format!("positions {}", value.open_positions_count)}</span>
                     <span class="font-mono text-xs text-ink-faint">{format!("win rate {}%", value.win_rate_percent)}</span>
                 })}
-                <div class="grow"></div>
                 <span class="flex items-center gap-1.5 text-[11px] text-up">
                     <span class="h-1.5 w-1.5 rounded-full bg-up"></span>
                     "java up"
                 </span>
-            </div>
+            </PageHeader>
 
             <div class="grid min-h-0 grow grid-cols-[2fr_1fr_1fr] grid-rows-[1fr_1fr_0.9fr] gap-2">
                 <div class="col-span-2 row-span-2 rounded-xl border border-border bg-surface p-3">

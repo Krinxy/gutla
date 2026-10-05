@@ -30,6 +30,10 @@ features = [
     "KeyboardEvent",
     "MouseEvent",
     "Window",
+    "Document",
+    "Element",
+    "CssStyleDeclaration",
+    "HtmlMediaElement",
 ]
 
 [profile.release]

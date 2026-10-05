@@ -1,18 +1,21 @@
 // ---
 // Owner: Krinxy <dominic.bechtold@icloud.com>
 // Contributors: Krinxy <dominic.bechtold@icloud.com>
-// Last modified: 2026-09-26
+// Last modified: 2026-10-05
 // ---
 use leptos::*;
+use leptos_router::use_query_map;
 
 use crate::components::algorithms::algorithm_card::AlgorithmCard;
 use crate::components::algorithms::algorithm_detail_panel::AlgorithmDetailPanel;
+use crate::components::layout::page_header::PageHeader;
 use crate::handlers::algorithms_handler::{AlgorithmDetail, AlgorithmsHandler};
 
 #[component]
 pub fn AlgorithmsPage() -> impl IntoView {
     let summaries = create_resource(|| (), |_| async move { AlgorithmsHandler::new().get_algorithm_summaries().await });
-    let selected_name = create_rw_signal(Option::<String>::None);
+    let query = use_query_map();
+    let selected_name = create_rw_signal(query.get_untracked().get("algo").cloned());
 
     create_effect(move |_| {
         if selected_name.get().is_none() {
@@ -45,10 +48,7 @@ pub fn AlgorithmsPage() -> impl IntoView {
 
     view! {
         <div class="flex h-full flex-col gap-3.5 p-4">
-            <div>
-                <h1 class="text-[19px] font-bold">"Algorithms"</h1>
-                <div class="mt-0.5 text-xs text-ink-faint">"Every registered approach \u{2014} one JSON manifest per algorithm drives this page"</div>
-            </div>
+            <PageHeader title="algorithms" subtitle="Every registered approach \u{2014} one JSON manifest per algorithm drives this page"/>
 
             <div class="grid min-h-0 grow grid-cols-[1fr_1.3fr] gap-3.5">
                 <div class="flex flex-col gap-2 overflow-y-auto">

@@ -1,11 +1,11 @@
 // ---
 // Owner: Krinxy <dominic.bechtold@icloud.com>
 // Contributors: Krinxy <dominic.bechtold@icloud.com>
-// Last modified: 2026-10-02
+// Last modified: 2026-10-05
 // ---
 use leptos::*;
 
-use crate::handlers::portfolio_handler::ValuePoint;
+use crate::handlers::portfolio_handler::{ValueMoveAttribution, ValuePoint};
 use crate::infra::number_format::NumberFormat;
 
 fn x_of(index: usize, count: usize) -> f64 {
@@ -17,8 +17,12 @@ fn x_of(index: usize, count: usize) -> f64 {
 }
 
 #[component]
-pub fn ValueHistoryChart(#[prop(into)] points: Signal<Vec<ValuePoint>>) -> impl IntoView {
+pub fn ValueHistoryChart(
+    #[prop(into)] points: Signal<Vec<ValuePoint>>,
+    #[prop(optional, into)] attribution: Option<Signal<Vec<ValueMoveAttribution>>>,
+) -> impl IntoView {
     let hover = create_rw_signal(Option::<usize>::None);
+    let selected = create_rw_signal(Option::<usize>::None);
 
     let bounds = move || {
         let values: Vec<f64> = points.get().iter().map(|point| point.value).collect();
@@ -61,6 +65,21 @@ pub fn ValueHistoryChart(#[prop(into)] points: Signal<Vec<ValuePoint>>) -> impl 
         hover.set(Some((ratio * (count - 1) as f64).round() as usize));
     };
 
+    let on_click = move |_: ev::MouseEvent| {
+        let Some(index) = hover.get_untracked() else {
+            return;
+        };
+        selected.update(|current| {
+            *current = if *current == Some(index) { None } else { Some(index) };
+        });
+    };
+
+    let selected_attribution = move || {
+        let index = selected.get()?;
+        let label = points.get().get(index)?.label.clone();
+        attribution.and_then(|signal| signal.get().into_iter().find(|row| row.label == label))
+    };
+
     let axis_labels = move || {
         let (low, high) = bounds();
         let middle = (low + high) / 2.0;
@@ -71,7 +90,7 @@ pub fn ValueHistoryChart(#[prop(into)] points: Signal<Vec<ValuePoint>>) -> impl 
         <div class="flex h-full flex-col">
             <div class="flex min-h-0 grow gap-2">
                 <div class="flex w-16 shrink-0 flex-col justify-between text-right font-mono text-[10px] text-ink-faint">{axis_labels}</div>
-                <div class="relative min-h-0 grow cursor-crosshair" on:mousemove=on_move on:mouseleave=move |_| hover.set(None)>
+                <div class="relative min-h-0 grow cursor-crosshair" on:mousemove=on_move on:mouseleave=move |_| hover.set(None) on:click=on_click>
                     <svg class="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
                         <line x1="0" x2="100" y1="0" y2="0" stroke="rgba(255,255,255,0.10)" stroke-width="1" vector-effect="non-scaling-stroke"></line>
                         <line x1="0" x2="100" y1="50" y2="50" stroke="rgba(255,255,255,0.10)" stroke-width="1" vector-effect="non-scaling-stroke"></line>
@@ -112,6 +131,20 @@ pub fn ValueHistoryChart(#[prop(into)] points: Signal<Vec<ValuePoint>>) -> impl 
             <div class="ml-[72px] mt-1.5 flex justify-between font-mono text-[10px] text-ink-faint">
                 {move || points.get().into_iter().map(|point| view! { <span>{point.label}</span> }).collect_view()}
             </div>
+            {move || selected_attribution().map(|row| {
+                let has_deposit = row.deposit_usd.abs() > 0.5;
+                let trade_color = if row.trade_pnl_usd >= 0.0 { "text-up" } else { "text-down" };
+                let trade_reason = if row.trade_pnl_usd >= 0.0 { "trade gains" } else { "trade losses" };
+                view! {
+                    <div class="ml-[72px] mt-2 flex items-center gap-4 rounded-lg bg-surface-2 px-2.5 py-1.5 text-[11px]">
+                        <span class="font-bold text-ink-soft">{format!("{} move", row.label)}</span>
+                        {has_deposit.then(|| view! {
+                            <span class="text-ink-faint">{format!("deposit {}", NumberFormat::signed_usd(row.deposit_usd))}</span>
+                        })}
+                        <span class=trade_color>{format!("{} {}", trade_reason, NumberFormat::signed_usd(row.trade_pnl_usd))}</span>
+                    </div>
+                }
+            })}
         </div>
     }
 }

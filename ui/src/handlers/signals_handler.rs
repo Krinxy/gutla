@@ -1,7 +1,7 @@
 // ---
 // Owner: Krinxy <dominic.bechtold@icloud.com>
 // Contributors: Krinxy <dominic.bechtold@icloud.com>
-// Last modified: 2026-10-02
+// Last modified: 2026-10-05
 // ---
 use serde::{Deserialize, Serialize};
 
@@ -34,6 +34,21 @@ pub struct EnsembleSignal {
 impl EnsembleSignal {
     pub fn combined_confidence(&self) -> f64 {
         self.votes.iter().map(|vote| vote.weight * vote.confidence).sum()
+    }
+
+    pub fn action_split(&self) -> Vec<(String, u32)> {
+        let mut counts: Vec<(String, u32)> = Vec::new();
+        for vote in &self.votes {
+            match counts.iter_mut().find(|entry| entry.0 == vote.action) {
+                Some(entry) => entry.1 += 1,
+                None => counts.push((vote.action.clone(), 1)),
+            }
+        }
+        counts
+    }
+
+    pub fn votes_disagree(&self) -> bool {
+        self.action_split().len() > 1
     }
 }
 
@@ -102,6 +117,34 @@ impl SignalsHandler {
                 time: "2026-09-30T11:08:00Z".into(),
                 symbol: "SPY".into(),
                 votes: vec![Self::mock_vote("XGB", "BUY", 0.77, 0.7), Self::mock_vote("CNN2", "BUY", 0.69, 0.3)],
+            },
+            EnsembleSignal {
+                time: "2026-09-30T08:52:00Z".into(),
+                symbol: "NVDA".into(),
+                votes: vec![
+                    Self::mock_vote("CNN2", "BUY", 0.45, 0.5),
+                    Self::mock_vote("XGB", "SELL", 0.48, 0.3),
+                    Self::mock_vote("JEV", "HOLD", 0.30, 0.2),
+                ],
+            },
+            EnsembleSignal {
+                time: "2026-09-29T21:17:00Z".into(),
+                symbol: "EUR/USD".into(),
+                votes: vec![Self::mock_vote("XGB", "BUY", 0.50, 0.7), Self::mock_vote("CNN2", "SELL", 0.40, 0.3)],
+            },
+            EnsembleSignal {
+                time: "2026-09-29T16:03:00Z".into(),
+                symbol: "AVAX/USDT".into(),
+                votes: vec![Self::mock_vote("RLB", "BUY", 0.48, 0.6), Self::mock_vote("JEV", "SELL", 0.42, 0.4)],
+            },
+            EnsembleSignal {
+                time: "2026-09-29T10:46:00Z".into(),
+                symbol: "MSFT".into(),
+                votes: vec![
+                    Self::mock_vote("CNN2", "HOLD", 0.50, 0.5),
+                    Self::mock_vote("XGB", "BUY", 0.47, 0.3),
+                    Self::mock_vote("JEV", "SELL", 0.44, 0.2),
+                ],
             },
         ]
     }

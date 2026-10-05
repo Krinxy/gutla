@@ -1,10 +1,11 @@
 // ---
 // Owner: Krinxy <dominic.bechtold@icloud.com>
 // Contributors: Krinxy <dominic.bechtold@icloud.com>
-// Last modified: 2026-09-26
+// Last modified: 2026-10-05
 // ---
 use leptos::*;
 
+use crate::components::layout::page_header::PageHeader;
 use crate::handlers::favorites_handler::FavoritesHandler;
 use crate::handlers::news_handler::NewsHandler;
 use crate::infra::date_format::DateFormat;
@@ -21,9 +22,7 @@ pub fn NewsfeedPage() -> impl IntoView {
 
     view! {
         <div class="flex h-full flex-col gap-2.5 p-4">
-            <div class="flex items-center gap-3 px-1">
-                <span class="text-[15px] font-extrabold">"gutla / newsfeed"</span>
-                <div class="grow"></div>
+            <PageHeader title="newsfeed">
                 <button
                     type="button"
                     class=move || if favorites_only.get() {
@@ -35,7 +34,7 @@ pub fn NewsfeedPage() -> impl IntoView {
                 >
                     "My interests only"
                 </button>
-            </div>
+            </PageHeader>
 
             <div class="flex min-h-0 grow flex-col gap-1.5 overflow-y-auto rounded-xl border border-border bg-surface p-2.5">
                 {move || {

@@ -1,9 +1,9 @@
 // ---
 // Owner: Krinxy <dominic.bechtold@icloud.com>
 // Contributors: Krinxy <dominic.bechtold@icloud.com>
-// Last modified: 2026-09-26
+// Last modified: 2026-10-05
 // ---
-export function mount_price_chart(container) {
+export function mount_price_chart(container, upColor, downColor) {
     const LightweightCharts = window.LightweightCharts;
     const chart = LightweightCharts.createChart(container, {
         autoSize: true,
@@ -23,11 +23,11 @@ export function mount_price_chart(container) {
     });
 
     const candleSeries = chart.addSeries(LightweightCharts.CandlestickSeries, {
-        upColor: "#3ed598",
-        downColor: "#ff5c5c",
+        upColor: upColor,
+        downColor: downColor,
         borderVisible: false,
-        wickUpColor: "#3ed598",
-        wickDownColor: "#ff5c5c",
+        wickUpColor: upColor,
+        wickDownColor: downColor,
     });
     candleSeries.priceScale().applyOptions({ scaleMargins: { top: 0.05, bottom: 0.3 } });
 
@@ -42,6 +42,14 @@ export function mount_price_chart(container) {
             candleSeries.setData(candles);
             volumeSeries.setData(volume);
             chart.timeScale().fitContent();
+        },
+        applyColors(upColor, downColor) {
+            candleSeries.applyOptions({
+                upColor: upColor,
+                downColor: downColor,
+                wickUpColor: upColor,
+                wickDownColor: downColor,
+            });
         },
         remove() {
             chart.remove();

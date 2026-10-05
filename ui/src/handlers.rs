@@ -1,7 +1,7 @@
 // ---
 // Owner: Krinxy <dominic.bechtold@icloud.com>
 // Contributors: Krinxy <dominic.bechtold@icloud.com>
-// Last modified: 2026-10-02
+// Last modified: 2026-10-05
 // ---
 pub mod algorithms_handler;
 pub mod candles_handler;
@@ -17,3 +17,4 @@ pub mod positions_handler;
 pub mod settings_handler;
 pub mod signals_handler;
 pub mod uptime_handler;
+pub mod window_size_handler;

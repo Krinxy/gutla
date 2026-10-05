@@ -1,7 +1,7 @@
 // ---
 // Owner: Krinxy <dominic.bechtold@icloud.com>
 // Contributors: Krinxy <dominic.bechtold@icloud.com>
-// Last modified: 2026-10-02
+// Last modified: 2026-10-05
 // ---
 use leptos::*;
 
@@ -31,7 +31,7 @@ pub fn OrdersPage() -> impl IntoView {
 
     view! {
         <div class="flex h-full flex-col gap-3 p-4">
-            <PageHeader title="Orders" subtitle="Every order with the algorithm combination that placed it"/>
+            <PageHeader title="orders" subtitle="Every order with the algorithm combination that placed it"/>
             <div class="grid grid-cols-[repeat(3,minmax(0,1fr))_2fr] gap-3">
                 <div class="glass-card rounded-2xl p-3.5">
                     <div class="text-[10px] uppercase tracking-wide text-ink-faint">"Filled"</div>
