@@ -1,5 +1,6 @@
 .env
 *.env*
+!.env.example
 
 # Python
 __pycache__/
@@ -37,3 +38,10 @@ output/*
 # OS
 .DS_Store
 Thumbs.db
+
+# Personal research notes, not part of the app
+docs/research/
+
+# Editor / local tooling
+.ruff_cache/
+*.log
