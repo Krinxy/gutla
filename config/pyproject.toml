@@ -12,7 +12,7 @@ dependencies = [
 [project.optional-dependencies]
 anthropic = ["anthropic>=0.40"]
 openai = ["openai>=1.50"]
-search = ["elasticsearch>=8.15,<9"]
+search = ["elasticsearch>=8.15,<10"]
 
 [build-system]
 requires = ["hatchling"]
